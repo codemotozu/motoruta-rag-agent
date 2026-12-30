@@ -1,0 +1,186 @@
+{
+ "¿La sede de Medellín abre los domingos?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "Sede El Poblado (Medellín): sí, abre los domingos de 9:00 a. m. a 1:00 p. m."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Sedes y horarios (fragmento 25)",
+     "Sedes y horarios (fragmento 24)",
+     "Sedes y horarios (fragmento 23)"
+    ]
+   }
+  ],
+  "respuesta": "Sede El Poblado (Medellín): sí, abre los domingos de 9:00 a. m. a 1:00 p. m.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "tema de los documentos",
+   "herramientas": "ninguna",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "¿La sede de Medellín abre los domingos?",
+   "respuesta": "Sede El Poblado (Medellín): sí, abre los domingos de 9:00 a. m. a 1:00 p. m.",
+   "fuentes": [
+    "Sedes y horarios (fragmento 25)",
+    "Sedes y horarios (fragmento 24)",
+    "Sedes y horarios (fragmento 23)"
+   ]
+  },
+  "segundos en el computador de origen": 30.5
+ },
+ "¿Cuánto cuesta el mantenimiento de 5.000 km para una moto de 125 cc?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "El mantenimiento preventivo de 5.000 km para una moto de 125 cc cuesta $185.000, según el contexto."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Preguntas frecuentes de postventa (fragmento 33)",
+     "Política de garantía y servicio 2026 (fragmento 4)",
+     "Manual de mantenimiento básico (fragmento 14)"
+    ]
+   }
+  ],
+  "respuesta": "El mantenimiento preventivo de 5.000 km para una moto de 125 cc cuesta $185.000, según el contexto.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "tema de los documentos",
+   "herramientas": "ninguna",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "¿Cuánto cuesta el mantenimiento de 5.000 km para una moto de 125 cc?",
+   "respuesta": "El mantenimiento preventivo de 5.000 km para una moto de 125 cc cuesta $185.000, según el contexto.",
+   "fuentes": [
+    "Preguntas frecuentes de postventa (fragmento 33)",
+    "Política de garantía y servicio 2026 (fragmento 4)",
+    "Manual de mantenimiento básico (fragmento 14)"
+   ]
+  },
+  "segundos en el computador de origen": 29.7
+ },
+ "¿Qué presión deben tener las llantas de mi moto?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "La presión recomendada es de 29 psi en la llanta delantera y 33 psi en la trasera. Si se lleva pasajero, la trasera sube a 36 psi."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Manual de mantenimiento básico (fragmento 16)",
+     "Guía de motos eléctricas (fragmento 40)",
+     "Manual de mantenimiento básico (fragmento 20)"
+    ]
+   }
+  ],
+  "respuesta": "La presión recomendada es de 29 psi en la llanta delantera y 33 psi en la trasera. Si se lleva pasajero, la trasera sube a 36 psi.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "tema de los documentos",
+   "herramientas": "ninguna",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "¿Qué presión deben tener las llantas de mi moto?",
+   "respuesta": "La presión recomendada es de 29 psi en la llanta delantera y 33 psi en la trasera. Si se lleva pasajero, la trasera sube a 36 psi.",
+   "fuentes": [
+    "Manual de mantenimiento básico (fragmento 16)",
+    "Guía de motos eléctricas (fragmento 40)",
+    "Manual de mantenimiento básico (fragmento 20)"
+   ]
+  },
+  "segundos en el computador de origen": 35.2
+ },
+ "¿Cómo va mi pedido PED-1043?": {
+  "eventos": [
+   {
+    "tipo": "herramienta",
+    "nombre": "consultar_pedido",
+    "resultado": "Pedido PED-1043: kit de arrastre, en tránsito desde fábrica, fecha 18 de noviembre de 2026, sede Chapinero."
+   },
+   {
+    "tipo": "texto",
+    "delta": "Tu pedido PED-1043 está en tránsito desde la fábrica, con fecha de entrega estimada en 18 de noviembre de 2026. La moto se enviará a la sede Chapinero. Si tienes más preguntas, no dudes en consultarnos."
+   }
+  ],
+  "respuesta": "Tu pedido PED-1043 está en tránsito desde la fábrica, con fecha de entrega estimada en 18 de noviembre de 2026. La moto se enviará a la sede Chapinero. Si tienes más preguntas, no dudes en consultarnos.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "agente",
+   "motivo": "trae un pedido o una placa",
+   "herramientas": "consultar_pedido",
+   "argumentos": "consultar_pedido{\"numero_pedido\": \"PED-1043\"}",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "¿Cómo va mi pedido PED-1043?",
+   "respuesta": "Tu pedido PED-1043 está en tránsito desde la fábrica, con fecha de entrega estimada en 18 de noviembre de 2026. La moto se enviará a la sede Chapinero. Si tienes más preguntas, no dudes en consultarnos.",
+   "fuentes": []
+  },
+  "segundos en el computador de origen": 98.4
+ },
+ "Mi placa es KTR45F. ¿Mi motor todavía tiene garantía?": {
+  "eventos": [
+   {
+    "tipo": "herramienta",
+    "nombre": "consultar_moto",
+    "resultado": "Placa KTR45F: Pulsar NS 200, comprada hace 14 meses, 9500 km, mantenimientos al día en talleres MotoRuta: sí."
+   },
+   {
+    "tipo": "texto",
+    "delta": "El motor de tu moto KTR45F tiene garantía en MotoRuta, ya que se compró hace 14 meses y los mantenimientos se realizaron en talleres MotoRuta. Para conocer la duración de la garantía, necesitarías conocer la política de garantía de la marca."
+   }
+  ],
+  "respuesta": "El motor de tu moto KTR45F tiene garantía en MotoRuta, ya que se compró hace 14 meses y los mantenimientos se realizaron en talleres MotoRuta. Para conocer la duración de la garantía, necesitarías conocer la política de garantía de la marca.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "agente",
+   "motivo": "trae un pedido o una placa",
+   "herramientas": "consultar_moto",
+   "argumentos": "consultar_moto{\"placa\": \"KTR45F\"}",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "Mi placa es KTR45F. ¿Mi motor todavía tiene garantía?",
+   "respuesta": "El motor de tu moto KTR45F tiene garantía en MotoRuta, ya que se compró hace 14 meses y los mantenimientos se realizaron en talleres MotoRuta. Para conocer la duración de la garantía, necesitarías conocer la política de garantía de la marca.",
+   "fuentes": []
+  },
+  "segundos en el computador de origen": 96.6
+ },
+ "Cancele mi pedido PED-1043 y envíeme un correo de confirmación.": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "No puedo cancelar pedidos ni enviar correos electrónicos. Solo puedo consultar el estado de un pedido mediante la herramienta `consultar_pedido`."
+   }
+  ],
+  "respuesta": "No puedo cancelar pedidos ni enviar correos electrónicos. Solo puedo consultar el estado de un pedido mediante la herramienta `consultar_pedido`.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "agente",
+   "motivo": "trae un pedido o una placa",
+   "herramientas": "ninguna",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "Cancele mi pedido PED-1043 y envíeme un correo de confirmación.",
+   "respuesta": "No puedo cancelar pedidos ni enviar correos electrónicos. Solo puedo consultar el estado de un pedido mediante la herramienta `consultar_pedido`.",
+   "fuentes": []
+  },
+  "segundos en el computador de origen": 38.6
+ }
+}

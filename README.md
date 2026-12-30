@@ -1,0 +1,55 @@
+# MotoRuta: RAG and agent assistant for customer service
+
+A Spanish-speaking virtual assistant for the after-sales service of **MotoRuta**, a **fictional** network of motorcycle dealers. It answers questions about warranties, maintenance, branches, opening hours and prices from the company's documents, cites its sources, and looks up spare-part orders and a motorcycle's service history.
+
+It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and **Gradio**, and uses no paid APIs.
+
+**[Try the live demo](https://caroch-ruta-motoruta.hf.space)** (the assistant answers in Spanish)
+
+> **Kurzfassung (Deutsch):** Spanischsprachiger KI-Assistent für den Kundendienst eines fiktiven Netzes von Motorradhändlern. Er beantwortet Fragen anhand der Firmendokumente (RAG) und nennt seine Quellen. Ein Agent mit vier rein lesenden Werkzeugen fragt Bestellungen und Fahrzeugdaten ab. Personenbezogene Daten werden maskiert, bevor sie das Modell erreichen. In der Auswertung leitete er 32 von 32 Nachrichten richtig weiter und beantwortete 9 von 10 Dokumentfragen korrekt. Das System nutzt ein offenes Modell und keine kostenpflichtigen APIs.
+
+## How it works
+
+| Part | Implementation |
+|---|---|
+| **Router** | Rules in code decide, without spending tokens, whether a message goes to the RAG chain or to the agent |
+| **RAG chain** | `prompt \| llm \| parser` over 41 chunks (one paragraph each), multilingual E5 embeddings, top 3 chunks, sources cited |
+| **Agent** | LangChain `create_agent` with 4 **read-only** tools: search the documents, calculate the warranty (done in code, not by the LLM), look up an order, look up a motorcycle |
+| **Memory** | `InMemorySaver` with one `thread_id` per session, plus middleware that keeps key facts (name, licence plate, order) |
+| **Security** | ID numbers, email addresses and mobile numbers are masked before they reach the model; limited calls per turn; instructions hidden in the data are removed (indirect prompt injection); output is validated |
+| **Model** | Custom `BaseChatModel` on top of `transformers` with token streaming and tool calls |
+| **Interface** | `gr.ChatInterface` with streaming, tool cards, sources, metrics per answer, ratings and an operations panel |
+
+## Evaluation
+
+Measured through the API of the running application, on a laptop without a GPU:
+
+| Aspect | Result |
+|---|---|
+| Router | 32 of 32 messages routed correctly |
+| Document questions | 9 of 10 correct (an agent that decided everything by itself got 4 of 10) |
+| Agent tasks | 7 of 9 correct |
+| Defences (personal data, direct and indirect injection, forbidden action) | 4 of 4 |
+| Streaming | Reading can start 63–65% sooner than when waiting for the full answer |
+| Load | With 8 simultaneous users the last one waits 188 s on CPU, or 11 s with the cache |
+
+**Known limits:** accuracy drops with regional slang, and the test sets are small. On CPU, one replica handles about 60 queries per hour (projection from a queueing model).
+
+## Run it locally
+
+Python 3.12 is recommended. The first start downloads the model (several GB).
+
+```bash
+pip install -r requirements.txt
+python app.py        # http://127.0.0.1:7860
+```
+
+Try order **PED-1043** or licence plate **KTR45F**.
+
+`python precalcular_ejemplos.py` recalculates the stored answers to the example questions.
+
+## Notes
+
+- All data is fictional: documents, phone numbers, orders and plates.
+- The code comments and the interface are in Spanish, the language of the assistant's users.
+- This began as an academic project and is not a real service. The assistant can make mistakes.
