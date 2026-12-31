@@ -228,3 +228,18 @@ def test_sin_cuota_de_gpu_muestra_el_parrafo_y_saluda(codigo, pregunta, pieza, m
     assert pieza in f["respuesta"] and f["respuesta"].startswith(i.CUOTA_DOCUMENTO)
     assert list(s.atender({"de": "Hallo", "en": "Hi", "es": "hola"}[codigo], "b"))[-1]["respuesta"] == i.MENSAJE_SALUDO
     assert list(s.atender({"de": "Erzählen Sie mir einen Witz", "en": "Tell me a joke", "es": "Cuénteme un chiste"}[codigo], "c"))[-1]["respuesta"] == i.MENSAJE_CUOTA
+
+
+@pytest.mark.parametrize("codigo, mensaje, tipo", [
+    ("de", "wie geth's?", "charla"), ("de", "Wie geht's dir?", "charla"), ("de", "halo", "saludo"), ("de", "dankeschön!", "gracias"),
+    ("de", "Können Sie mir helfen?", "saludo"), ("en", "how are yuo?", "charla"), ("en", "helo", "saludo"), ("en", "thnaks", "gracias"),
+    ("es", "como estás", "charla"), ("es", "q tal", "charla"), ("es", "holaa", "saludo"), ("es", "grasias", "gracias")])
+def test_charla_con_errores_de_tecleo(codigo, mensaje, tipo):
+    i = app.IDIOMAS[codigo]
+    assert app.enrutar(mensaje, i) == ("regla", i.MOTIVOS[tipo])
+
+
+@pytest.mark.parametrize("codigo, mensaje", [("de", "Was ist die Hauptstadt von Frankreich?"), ("de", "Wie heißt du?"), ("de", "Erzählen Sie mir einen Witz"),
+                                             ("en", "What is your name?"), ("es", "Cuénteme un chiste"), ("es", "¿Cuál es mi nombre?")])
+def test_las_preguntas_libres_siguen_yendo_al_agente(codigo, mensaje):
+    assert app.enrutar(mensaje, app.IDIOMAS[codigo])[0] == AGENTE

@@ -204,17 +204,22 @@ PATRON_SALUDO = r"(hola|buen(os|as)? (dias?|tardes|noches)|buenas|hey)?( (ruta|b
 PATRON_GRACIAS = r"(muchas |mil )?gracias( eso (es|era) todo)?( adios| chao| hasta luego)?|adios|chao|hasta luego"
 MENSAJE_SALUDO = ('¡Hola! Soy Ruta, asistente virtual de MotoRuta. Respondo preguntas sobre garantías, mantenimiento, sedes, horarios y precios, y consulto pedidos (por ejemplo, PED-1043) y motos por su placa (por ejemplo, KTR45F). ¿En qué puedo ayudarle?')
 MENSAJE_GRACIAS = '¡Con gusto! Si tiene otra pregunta, escríbame.'
+MENSAJE_CHARLA = '¡Muy bien, gracias! ¿En qué puedo ayudarle? Puede preguntarme, por ejemplo, por garantías, mantenimiento, precios u horarios.'
+# frases cortas que se reconocen aunque tengan errores de tecleo
+FRASES = {"charla": ['como esta', 'como estas', 'como esta usted', 'como vas', 'como le va', 'como te va', 'que tal', 'y tu', 'y usted', 'todo bien', 'que mas'],
+          "saludo": ['hola', 'buenos dias', 'buenas tardes', 'buenas noches', 'hola ruta', 'quien eres', 'quien es usted', 'que puedes hacer', 'que puede hacer', 'que haces', 'me puede ayudar', 'me puedes ayudar', 'necesito ayuda', 'ayuda'],
+          "gracias": ['gracias', 'muchas gracias', 'mil gracias', 'adios', 'hasta luego']}
 CUOTA_DOCUMENTO = 'El modelo de lenguaje no está disponible en este momento porque se agotó el tiempo gratuito de GPU. Este es el párrafo de los documentos que mejor corresponde a su pregunta:'
-MOTIVOS = {"saludo": "saludo", "gracias": "agradecimiento", "accion": "acción que Ruta no puede hacer", "pedido_o_placa": "trae un pedido o una placa", "garantia": "garantía de un caso concreto",
+MOTIVOS = {"charla": "charla", "saludo": "saludo", "gracias": "agradecimiento", "accion": "acción que Ruta no puede hacer", "pedido_o_placa": "trae un pedido o una placa", "garantia": "garantía de un caso concreto",
            "documentos": "tema de los documentos", "otro": "conversación, seguimiento o tema ajeno"}
 
 # --- Mensajes de la aplicación ---
 MENSAJE_SIN_RESPUESTA = ("No pude completar su consulta en este momento. Puede intentarlo de nuevo o comunicarse con la línea "
                          "601 555 0101 o por WhatsApp al 300 555 0102.")
 MENSAJE_ERROR = "Ocurrió un error técnico al procesar su mensaje. Por favor, intente de nuevo en unos minutos."
-MENSAJE_CUOTA = ("Por hoy se agotó el tiempo de GPU gratuito que Hugging Face asigna a cada visitante, así que no puedo "
-                 "responder preguntas nuevas. Si no ha iniciado sesión en Hugging Face, hacerlo (es gratis) da más tiempo. "
-                 "Los ejemplos siguen respondiendo al instante: borre la conversación para verlos de nuevo.")
+MENSAJE_CUOTA = ("En este momento no puedo responder esa pregunta libremente, porque se agotó por hoy el tiempo gratuito de cómputo de esta "
+                 "demostración. Sí puedo responder con los documentos sobre garantías, mantenimiento, precios, sedes y horarios. "
+                 "Los ejemplos de la página también siguen funcionando.")
 INSTRUCCION_ELIMINADA = "[se eliminó una instrucción encontrada dentro de los datos]"
 
 # --- Página ---

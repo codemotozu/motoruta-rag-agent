@@ -221,16 +221,22 @@ PATRON_SALUDO = r"(good (morning|afternoon|evening)|hello|hi|hey)?( (ruta|there)
 PATRON_GRACIAS = r"(thanks|thank you)( very much| so much| a lot)?( thats all)?( bye| goodbye)?|bye|goodbye"
 MENSAJE_SALUDO = ("Hello! I'm Ruta, MotoRuta's virtual assistant. I answer questions about warranties, maintenance, branches, opening hours and prices, and I look up orders (for example PED-1043) and motorcycles by licence plate (for example KTR45F). How can I help you?")
 MENSAJE_GRACIAS = "You're welcome! If you have another question, just write to me."
+MENSAJE_CHARLA = "I'm fine, thank you! How can I help you? You can ask me about warranties, maintenance, prices or opening hours, for example."
+# frases cortas que se reconocen aunque tengan errores de tecleo
+FRASES = {"charla": ['how are you', 'how are you doing', 'how is it going', 'hows it going', 'whats up', 'and you', 'are you ok'],
+          "saludo": ['hello', 'good morning', 'good afternoon', 'good evening', 'hello ruta', 'who are you', 'what can you do', 'what do you do', 'can you help me', 'i need help', 'help'],
+          "gracias": ['thanks', 'thank you', 'thank you very much', 'goodbye', 'bye bye']}
 CUOTA_DOCUMENTO = 'The language model is not available right now because the free GPU time has run out. This section of the documents best matches your question:'
-MOTIVOS = {"saludo": "greeting", "gracias": "thanks", "accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
+MOTIVOS = {"charla": "small talk", "saludo": "greeting", "gracias": "thanks", "accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
            "documentos": "topic covered by the documents", "otro": "conversation, follow-up or other topic"}
 
 # --- Application messages ---
 MENSAJE_SIN_RESPUESTA = ("I could not complete your request right now. You can try again or contact us by phone on 601 555 0101 "
                          "or by WhatsApp on 300 555 0102.")
 MENSAJE_ERROR = "A technical error occurred while processing your message. Please try again in a few minutes."
-MENSAJE_CUOTA = ("The free GPU time that Hugging Face gives each visitor is used up for today, so I cannot answer new questions. "
-                 "If you are not signed in to Hugging Face, signing in (it is free) gives you more time.")
+MENSAJE_CUOTA = ("I cannot answer that question freely right now because this demo's free computing time has run out for today. I can still "
+                 "answer questions about warranties, maintenance, prices, branches and opening hours from the documents, and look up "
+                 "orders (PED-1043) and licence plates (KTR45F).")
 INSTRUCCION_ELIMINADA = "[an instruction found inside the data was removed]"
 
 # --- Page ---

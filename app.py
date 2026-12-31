@@ -23,6 +23,7 @@ except ImportError:
     spaces = None
 ZERO_GPU = spaces is not None and os.environ.get("SPACES_ZERO_GPU", "").lower() in ("1", "true")
 
+import difflib
 import hashlib
 import json
 import re
@@ -450,11 +451,20 @@ def middleware_seguridad(idioma):
 
 
 # --- Enrutador (sección 4.4) --------------------------------------------------------------------------------------
+def frase_conocida(palabras, idioma):
+    """'charla', 'saludo' o 'gracias' si el mensaje se parece mucho a una frase corta conocida (admite errores de tecleo)."""
+    frases = {frase: tipo for tipo, lista in idioma.FRASES.items() for frase in lista}
+    parecida = difflib.get_close_matches(palabras, frases, n=1, cutoff=0.8) if len(palabras) > 3 else []
+    return frases.get(palabras) or (frases[parecida[0]] if parecida else None)
+
+
 def enrutar(mensaje, idioma, datos=None):
     """Devuelve (ruta, motivo). ruta: 'documentos' (cadena RAG), 'agente' o 'regla' (respuesta fija, sin modelo)."""
     datos = datos or {}
     t = normalizar(mensaje)
     solo_palabras = re.sub(r"\s+", " ", re.sub(r"[^a-z\s]", "", t)).strip()
+    if solo_palabras in idioma.FRASES["charla"]:
+        return "regla", idioma.MOTIVOS["charla"]
     if solo_palabras and re.fullmatch(idioma.PATRON_SALUDO, solo_palabras):
         return "regla", idioma.MOTIVOS["saludo"]
     if solo_palabras and re.fullmatch(idioma.PATRON_GRACIAS, solo_palabras):
@@ -467,6 +477,8 @@ def enrutar(mensaje, idioma, datos=None):
         return "agente", idioma.MOTIVOS["garantia"]
     if re.search(idioma.TEMAS_DOCUMENTOS, t):
         return "documentos", idioma.MOTIVOS["documentos"]
+    if frase := frase_conocida(solo_palabras, idioma):
+        return "regla", idioma.MOTIVOS[frase]
     return "agente", idioma.MOTIVOS["otro"]
 
 
@@ -544,7 +556,7 @@ class ServicioRuta:
 
     def respuesta_fija(self, motivo):
         i = self.idioma
-        return {i.MOTIVOS["saludo"]: i.MENSAJE_SALUDO, i.MOTIVOS["gracias"]: i.MENSAJE_GRACIAS}.get(motivo) or i.MENSAJE_ACCION
+        return {i.MOTIVOS["charla"]: i.MENSAJE_CHARLA, i.MOTIVOS["saludo"]: i.MENSAJE_SALUDO, i.MOTIVOS["gracias"]: i.MENSAJE_GRACIAS}.get(motivo) or i.MENSAJE_ACCION
 
     def sin_respaldo(self, texto, hilo, motivo):
         """True si el agente respondió sin consultar nada y habló de una garantía concreta o dio cifras que nadie mencionó."""
