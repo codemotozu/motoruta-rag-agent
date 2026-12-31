@@ -263,8 +263,8 @@ DEMOSTRACION = """
 
 > **Akademische Demo mit fiktiven Daten.** MotoRuta ist ein für dieses Projekt erfundenes Unternehmen; Dokumente,
 > Telefonnummern, Bestellungen und Kennzeichen sind Beispiele. Testen Sie die Bestellung **PED-1043** oder das Kennzeichen **KTR45F**.
-> {ejemplos}Neue Fragen beantwortet live ein Modell mit 1,7 Milliarden Parametern {velocidad}."""
-EJEMPLOS_AL_INSTANTE = "Die Beispiele antworten sofort, weil dasselbe Modell sie vorab berechnet hat. "
+> {ejemplos}Neue Fragen beantwortet live ein Modell mit 4 Milliarden Parametern {velocidad}."""
+EJEMPLOS_AL_INSTANTE = "Die Beispiele antworten sofort, weil sie vorab berechnet wurden. "
 VELOCIDAD_GPU = "auf einer gemeinsam genutzten GPU von Hugging Face (ZeroGPU): Das dauert meist einige Sekunden, bei einer Warteschlange etwas länger"
 VELOCIDAD_CPU = "auf einer CPU ohne GPU: Das kann eine bis mehrere Minuten dauern"
 EJEMPLOS = ["Hat die Filiale in Medellín sonntags geöffnet?",

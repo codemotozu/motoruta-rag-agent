@@ -8,7 +8,7 @@ Cómo ejecutarla:
   * En un computador:   python app.py                  -> http://127.0.0.1:7860
   * Enlace público temporal (Gradio, hasta 1 semana, mientras el equipo esté encendido), en PowerShell:
         $env:RUTA_COMPARTIR="1"; $env:RUTA_USUARIO="demo"; $env:RUTA_CLAVE="una-clave"; python app.py
-Variables opcionales: RUTA_MODELO (por defecto Qwen/Qwen3-1.7B) y RUTA_HILOS (hilos de CPU para torch).
+Variables opcionales: RUTA_MODELO (por defecto Qwen/Qwen3-1.7B), RUTA_MODELO_DE_EN (con GPU, Qwen/Qwen3-4B) y RUTA_HILOS (hilos de CPU para torch).
 """
 import warnings
 warnings.filterwarnings("ignore")  # va primero: silencia avisos de librerías durante su importación
@@ -92,18 +92,22 @@ def anonimo(texto):
 
 # --- Modelo (sección 3.5) -------------------------------------------------------------------------------------------
 MODELO = os.environ.get("RUTA_MODELO", "Qwen/Qwen3-1.7B")
-MODELO_PRINCIPAL = MODELO.split("/")[-1]
 MODELO_EMBEDDINGS = "intfloat/multilingual-e5-small"
 with cronometro() as t:
-    tok = AutoTokenizer.from_pretrained(MODELO)
-    modelo = AutoModelForCausalLM.from_pretrained(MODELO, **{ARG_PRECISION: PRECISION}).to(DISPOSITIVO).eval()
-print(f"{MODELO_PRINCIPAL} cargado en {t['s']:.0f} s | dispositivo: {DISPOSITIVO} | ZeroGPU: {'sí' if ZERO_GPU else 'no'} | "
+    # El español usa el modelo con el que se evaluó. En alemán ese modelo confundía datos, así que con GPU el alemán y el
+    # inglés usan uno más grande de la misma familia; sin GPU, los tres idiomas usan el pequeño.
+    MODELO_DE_EN = os.environ.get("RUTA_MODELO_DE_EN") or ("Qwen/Qwen3-4B" if DISPOSITIVO == "cuda" else MODELO)
+    CARGADOS = {repo: (AutoTokenizer.from_pretrained(repo),
+                       AutoModelForCausalLM.from_pretrained(repo, **{ARG_PRECISION: PRECISION}).to(DISPOSITIVO).eval())
+                for repo in dict.fromkeys((MODELO, MODELO_DE_EN))}
+print(f"{', '.join(CARGADOS)} cargado en {t['s']:.0f} s | dispositivo: {DISPOSITIVO} | ZeroGPU: {'sí' if ZERO_GPU else 'no'} | "
       f"hilos de CPU: {torch.get_num_threads()}")
 
 
-def _generar_texto(texto_prompt, max_new_tokens, temperatura):
+def _generar_texto(repo, texto_prompt, max_new_tokens, temperatura):
     """Genera con el modelo y entrega los trozos de texto a medida que salen. El último elemento es un dict con los ids
     generados y el número de tokens de entrada, para medir tokens y analizar las llamadas a herramientas."""
+    tok, modelo = CARGADOS[repo]
     entradas = tok(texto_prompt, return_tensors="pt").to(modelo.device)
     fin = modelo.generation_config.eos_token_id
     fin = fin if isinstance(fin, list) else [fin]
@@ -134,8 +138,8 @@ def _generar_texto(texto_prompt, max_new_tokens, temperatura):
 
 # En ZeroGPU, cada llamada a generar_en_gpu recibe una GPU durante la generación y la devuelve al terminar. Hugging Face
 # descuenta de la cuota diaria de cada visitante (2 min sin cuenta) el tiempo reservado, así que se reserva poco: una
-# respuesta de 200 tokens tarda menos de 5 s en la GPU, y con 10 s alcanza para más preguntas por visitante.
-generar_en_gpu = spaces.GPU(duration=10)(_generar_texto) if ZERO_GPU else _generar_texto
+# respuesta corriente tarda 1 o 2 s en la GPU, y 12 s dejan margen para la más larga.
+generar_en_gpu = spaces.GPU(duration=12)(_generar_texto) if ZERO_GPU else _generar_texto
 
 
 # --- ChatQwenLocal: modelo de chat de LangChain con streaming (sección 3.6) ----------------------------------------
@@ -149,6 +153,7 @@ class ChatQwenLocal(BaseChatModel):
     tokenizer: Any
     modelo: Any
     nombre: str = "Qwen3"
+    repo: str = MODELO
     max_new_tokens: int = 200      # límite de salida: controla costo y latencia (clase)
     temperatura: float = 0.0       # 0 = voraz (reproducible); > 0 = muestreo
 
@@ -290,7 +295,7 @@ class ChatQwenZeroGPU(ChatQwenLocal):
 
     def _generate(self, messages, stop=None, run_manager=None, tools=None, **kwargs):
         inicio, final = time.perf_counter(), None
-        for pieza in generar_en_gpu(self._prompt_texto(messages, tools), self.max_new_tokens, self.temperatura):
+        for pieza in generar_en_gpu(self.repo, self._prompt_texto(messages, tools), self.max_new_tokens, self.temperatura):
             if isinstance(pieza, dict):
                 final = pieza
         if final is None:
@@ -303,7 +308,7 @@ class ChatQwenZeroGPU(ChatQwenLocal):
     def _stream(self, messages, stop=None, run_manager=None, tools=None, **kwargs):
         inicio, final = time.perf_counter(), None
         acumulado, emitido, modo = "", 0, None    # misma lógica de ChatQwenLocal._stream
-        for pieza in generar_en_gpu(self._prompt_texto(messages, tools), self.max_new_tokens, self.temperatura):
+        for pieza in generar_en_gpu(self.repo, self._prompt_texto(messages, tools), self.max_new_tokens, self.temperatura):
             if isinstance(pieza, dict):
                 final = pieza
                 continue
@@ -335,7 +340,13 @@ class ChatQwenZeroGPU(ChatQwenLocal):
         yield ChatGenerationChunk(message=AIMessageChunk(content=resto, tool_call_chunks=piezas, usage_metadata=uso))
 
 
-llm = (ChatQwenZeroGPU if ZERO_GPU else ChatQwenLocal)(tokenizer=tok, modelo=modelo, nombre=MODELO_PRINCIPAL)
+def _chat(repo):
+    tok, modelo = CARGADOS[repo]
+    return (ChatQwenZeroGPU if ZERO_GPU else ChatQwenLocal)(tokenizer=tok, modelo=modelo, nombre=repo.split("/")[-1], repo=repo)
+
+
+llm = _chat(MODELO)
+llm_de_en = llm if MODELO_DE_EN == MODELO else _chat(MODELO_DE_EN)
 
 
 # --- RAG (sección 4.1): un índice por idioma --------------------------------------------------------------------------
@@ -556,7 +567,8 @@ class ServicioRuta:
         self._agentes = {}
 
     def modelo(self, temperatura):
-        return llm if not temperatura else llm.model_copy(update={"temperatura": float(temperatura)})
+        base = llm if self.codigo == "es" or MODELO_DE_EN == MODELO else llm_de_en
+        return base if not temperatura else base.model_copy(update={"temperatura": float(temperatura)})
 
     def agente(self, temperatura=0.0):
         clave = round(float(temperatura or 0), 2)

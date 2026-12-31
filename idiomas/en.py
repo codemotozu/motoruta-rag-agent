@@ -254,8 +254,8 @@ DEMOSTRACION = """
 
 > **Academic demo with fictional data.** MotoRuta is a company invented for this project; its documents, phone numbers,
 > orders and licence plates are examples. Try order **PED-1043** or licence plate **KTR45F**.
-> {ejemplos}New questions are answered live by a model with 1.7 billion parameters {velocidad}."""
-EJEMPLOS_AL_INSTANTE = "The examples answer instantly because the same model calculated them beforehand. "
+> {ejemplos}New questions are answered live by a model with 4 billion parameters {velocidad}."""
+EJEMPLOS_AL_INSTANTE = "The examples answer instantly because they were calculated beforehand. "
 VELOCIDAD_GPU = "on a shared Hugging Face GPU (ZeroGPU): this usually takes a few seconds, a little longer if there is a queue"
 VELOCIDAD_CPU = "on a CPU, without a GPU: this can take one to several minutes"
 EJEMPLOS = ["Is the Medellín branch open on Sundays?",

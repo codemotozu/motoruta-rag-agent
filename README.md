@@ -2,7 +2,7 @@
 
 A virtual assistant in **German, English and Spanish** for the after-sales service of **MotoRuta**, a **fictional** network of motorcycle dealers. It answers questions about warranties, maintenance, branches, opening hours and prices from the company's documents, cites its sources, and looks up spare-part orders and a motorcycle's service history.
 
-It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and **Gradio**, and uses no paid APIs.
+It runs on open models (**Qwen3-4B** for German and English, **Qwen3-1.7B** for Spanish) with **LangChain**, **LangGraph** and **Gradio**, and uses no paid APIs.
 
 **[Try the live demo](https://caroch-ruta-motoruta.hf.space)** (choose German, English or Spanish on the first page)
 
