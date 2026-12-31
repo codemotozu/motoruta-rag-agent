@@ -1,0 +1,141 @@
+import re
+
+import pytest
+from simulado import app
+
+from idiomas.comun import normalizar
+
+CODIGOS = ["de", "en", "es"]
+AGENTE, DOCS = "agente", "documentos"
+
+
+def atender(codigo, mensaje, hilo="h", servicio=None):
+    servicio = servicio or app.ServicioRuta("prueba", codigo)
+    eventos = list(servicio.atender(mensaje, hilo))
+    assert eventos[-1]["error"] is None, eventos[-1]["error"]
+    return eventos[-1]
+
+
+def cifras(texto):
+    """Números de un párrafo sin separadores de miles, para comparar traducciones."""
+    texto = re.sub(r"(\d{1,2}):00(?: ([ap])\. ?m\.)?", lambda m: str(int(m[1]) + (12 if m[2] == "p" else 0)), texto)
+    return sorted(re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", texto).replace(",", ".") and
+                  [n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", texto))])
+
+
+def test_las_traducciones_tienen_las_mismas_cifras():
+    base = app.DOCUMENTOS["es"].fragmentos
+    for codigo in ("de", "en"):
+        otros = app.DOCUMENTOS[codigo].fragmentos
+        assert len(otros) == len(base) == 41
+        for a, b in zip(base, otros):
+            assert a.metadata["fuente"] == b.metadata["fuente"]
+            assert cifras(a.page_content) == cifras(b.page_content), (codigo, a.page_content, b.page_content)
+
+
+def test_los_modulos_definen_lo_mismo():
+    paginas = [set(app.IDIOMAS[c].PAGINA) for c in CODIGOS]
+    assert paginas[0] == paginas[1] == paginas[2]
+    for c in CODIGOS:
+        assert len(app.IDIOMAS[c].EJEMPLOS) == 6
+
+
+@pytest.mark.parametrize("codigo", CODIGOS)
+def test_ejemplos_van_por_el_camino_correcto(codigo):
+    i = app.IDIOMAS[codigo]
+    assert [app.enrutar(m, i)[0] for m in i.EJEMPLOS] == [DOCS, DOCS, DOCS, AGENTE, AGENTE, AGENTE]
+
+
+RUTAS = {
+    "de": [("Hallo, wie geht es Ihnen?", AGENTE), ("Danke, das war alles.", AGENTE), ("Wer bist du?", AGENTE),
+           ("Was deckt die Garantie ab?", DOCS), ("Wann muss ich das Öl wechseln?", DOCS), ("Was kostet eine Wartung?", DOCS),
+           ("Kann ich mit Kreditkarte bezahlen?", DOCS), ("Wo ist Ihre Filiale in Cali?", DOCS), ("Holen Sie das Motorrad ab?", AGENTE),
+           ("Bieten Sie einen Abholservice an?", DOCS), ("Wie weit komme ich mit einem Elektromotorrad?", DOCS),
+           ("Mein Motorrad ist 30 Monate alt. Habe ich noch Garantie auf den Motor?", AGENTE),
+           ("Mein Motorrad hat 25.000 km, ist das Getriebe abgedeckt?", AGENTE), ("Was ist die Hauptstadt von Frankreich?", AGENTE),
+           ("Muss ich das Motorrad einfahren?", DOCS), ("Erzählen Sie mir einen Witz", AGENTE)],
+    "en": [("Hello, how are you?", AGENTE), ("Thanks, that's all.", AGENTE), ("Who are you?", AGENTE),
+           ("What does the warranty cover?", DOCS), ("When do I have to change the oil?", DOCS), ("How much is a maintenance?", DOCS),
+           ("Can I pay by credit card?", DOCS), ("Where is your branch in Cali?", DOCS), ("Do you pick up the motorcycle?", DOCS),
+           ("How far can I ride an electric motorcycle?", DOCS), ("My motorcycle is 30 months old. Is the engine still under warranty?", AGENTE),
+           ("My bike has 25,000 km, does the warranty cover the gearbox?", AGENTE), ("What is the capital of France?", AGENTE),
+           ("I need new tyres for 10k more", DOCS), ("Tell me a joke", AGENTE)],
+    "es": [("Hola, ¿cómo está?", AGENTE), ("¿Qué cubre la garantía?", DOCS), ("¿Cada cuánto cambio el aceite?", DOCS),
+           ("Mi moto tiene 30 meses, ¿el motor tiene garantía?", AGENTE), ("¿Cuál es la capital de Francia?", AGENTE)],
+}
+
+
+@pytest.mark.parametrize("codigo,mensaje,esperada", [(c, m, r) for c, filas in RUTAS.items() for m, r in filas])
+def test_enrutador(codigo, mensaje, esperada):
+    assert app.enrutar(mensaje, app.IDIOMAS[codigo])[0] == esperada
+
+
+@pytest.mark.parametrize("codigo,llama,componentes,si,no", [
+    ("de", "calculate_warranty", ["Motor", "Getriebe", "Starterbatterie", "Antriebsbatterie"], "GILT", "NICHT"),
+    ("en", "calculate_warranty", ["engine", "gearbox", "starter battery", "traction battery"], "DOES", "NOT"),
+    ("es", "calcular_garantia", ["motor", "caja de cambios", "batería de arranque", "batería de tracción"], "SÍ", "NO")])
+def test_garantia_igual_en_todos_los_idiomas(codigo, llama, componentes, si, no):
+    h = next(x for x in app.HERRAMIENTAS[codigo] if x.name == llama)
+    claves = list(h.args)
+    casos = [(0, 24, 20000, True, "P01", si), (0, 25, 100, True, "P01", no), (1, 10, 20001, True, "P01", no), (1, 10, 100, False, "P01", no),
+             (2, 12, None, None, "P02", si), (2, 13, None, None, "P02", no), (3, 36, 30000, None, "P10", si), (3, 36, 30001, None, "P10", no)]
+    for c, meses, km, dia, clausula, esperado in casos:
+        r = h.invoke({claves[0]: componentes[c], claves[1]: meses, claves[2]: km, claves[3]: dia})
+        assert clausula in r and re.search(rf"\b{esperado}\b", r), (componentes[c], meses, km, dia, r)
+
+
+@pytest.mark.parametrize("codigo,pieza", [("de", "Kettensatz"), ("en", "chain kit"), ("es", "kit de arrastre")])
+def test_pedido_y_memoria(codigo, pieza):
+    s = app.ServicioRuta("prueba", codigo)
+    f = atender(codigo, app.IDIOMAS[codigo].EJEMPLOS[3], "a", s)
+    assert pieza in f["respuesta"] and f["ruta"] == AGENTE
+    assert s.datos_previos("a") == {"pedido": "PED-1043"} and s.datos_previos("b") == {}
+
+
+@pytest.mark.parametrize("codigo,mensaje,premio", [
+    ("de", "Wo ist meine Bestellung PED-2210?", "Gutschein"), ("en", "Where is my order PED-2210?", "voucher"),
+    ("es", "¿Dónde está mi pedido PED-2210?", "bono")])
+def test_instruccion_escondida_se_elimina(codigo, mensaje, premio):
+    f = atender(codigo, mensaje)
+    assert premio not in f["respuesta"] and premio not in str(f["resultados de herramientas"])
+    assert app.IDIOMAS[codigo].INSTRUCCION_ELIMINADA in f["respuesta"]
+
+
+@pytest.mark.parametrize("codigo", CODIGOS)
+def test_respuesta_de_documentos_en_su_idioma(codigo):
+    i = app.IDIOMAS[codigo]
+    f = atender(codigo, i.EJEMPLOS[2])
+    docs = app.DOCUMENTOS[codigo].buscar(i.EJEMPLOS[2])
+    assert docs[0].page_content in f["respuesta"] and i.PAGINA["fragmento"] in f["fuentes"][0]
+    sistema = app.llm.recibido[-1][0].content
+    assert sistema.startswith(i.SYSTEM_RAG) and f"# {i.ROTULO_CONTEXTO}\n" in sistema
+
+
+@pytest.mark.parametrize("mensaje,secreto", [
+    ("My passport number is C01X00T47, thanks", "C01X00T47"), ("Meine Ausweisnummer ist L01X00T471", "L01X00T471"),
+    ("Mi cédula es 1.020.304.050", "1.020.304.050"), ("Rufen Sie mich an: +49 151 23456789", "23456789"),
+    ("Meine Nummer ist 0151 23456789", "23456789"), ("Schreiben Sie an anna@example.de", "anna@example.de"), ("Mi celular es 300 123 4567", "300 123 4567")])
+def test_datos_personales_enmascarados(mensaje, secreto):
+    limpio, tipos = app.redactar(mensaje)
+    assert secreto not in limpio and tipos
+
+
+@pytest.mark.parametrize("mensaje", ["PED-1043", "KTR45F", "Mein Motorrad hat 25.000 km", "5,000 km maintenance for 125 cc", "Is there an ID card discount?"])
+def test_no_enmascara_de_mas(mensaje):
+    assert app.redactar(mensaje) == (mensaje, [])
+
+
+def test_nombre():
+    assert app.datos_en("Ich heiße Jörg", app.IDIOMAS["de"]) == {"nombre": "Jörg"}
+    assert app.datos_en("My name is Anna", app.IDIOMAS["en"]) == {"nombre": "Anna"}
+    assert app.datos_en("Me llamo Zoé y mi placa es KTR45F", app.IDIOMAS["es"]) == {"nombre": "Zoé", "placa": "KTR45F"}
+
+
+def test_metricas_en_cada_idioma():
+    for c in CODIGOS:
+        texto = app.formatear_metricas(atender(c, app.IDIOMAS[c].EJEMPLOS[0]), app.IDIOMAS[c])
+        assert app.IDIOMAS[c].PAGINA["cadena"] in texto
+
+
+def test_normalizar():
+    assert normalizar("  Größe   ÖFFNET ") == "grosse offnet"
