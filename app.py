@@ -466,6 +466,7 @@ def enrutar(mensaje, idioma, datos=None):
 # --- Servicio (sección 4.5) ---------------------------------------------------------------------------------------
 REGISTRO_PROD = []        # una fila por turno atendido (observabilidad)
 HERRAMIENTAS = {c: i.crear_herramientas(lambda q, d=DOCUMENTOS[c]: d.contexto(d.buscar(q))) for c, i in IDIOMAS.items()}
+DIRECTAS = {h.name for lista in HERRAMIENTAS.values() for h in lista if h.return_direct}   # su resultado es la respuesta
 NOMBRES_HERRAMIENTAS = {h.name.lower() for lista in HERRAMIENTAS.values() for h in lista}
 
 
@@ -541,7 +542,8 @@ class ServicioRuta:
                                                                    stream_mode="messages"):
                     if isinstance(pieza, ToolMessage):
                         resultados.append(str(pieza.content))
-                        yield {"tipo": "herramienta", "nombre": pieza.name, "resultado": str(pieza.content)}
+                        yield {"tipo": "herramienta", "nombre": pieza.name, "resultado": str(pieza.content),
+                               "directa": pieza.name in DIRECTAS}
                     elif isinstance(pieza, AIMessageChunk) and meta.get("langgraph_node") == "model":
                         for c in pieza.tool_call_chunks or []:
                             if c.get("name"):
@@ -550,6 +552,11 @@ class ServicioRuta:
                             primero = primero if primero is not None else time.perf_counter() - inicio
                             texto += pieza.content
                             yield {"tipo": "texto", "delta": pieza.content}
+                if not texto.strip() and resultados and llamadas and llamadas[-1]["name"] in DIRECTAS:
+                    # la herramienta ya respondió con frases completas: se muestran tal cual y quedan en la memoria
+                    texto, primero = resultados[-1], time.perf_counter() - inicio
+                    self.agente().update_state(cfg, {"messages": [AIMessage(texto)]}, as_node="model")
+                    yield {"tipo": "texto", "delta": texto}
                 if parece_llamada_cruda(texto):      # validación de salida: nunca mostrar JSON de una llamada fallida
                     bloqueada, texto = True, self.idioma.MENSAJE_SIN_RESPUESTA
                     yield {"tipo": "reemplazo", "texto": texto}
@@ -677,7 +684,7 @@ def construir_conversacion(servicio_):
             elif ev["tipo"] == "herramienta":
                 if not a["mostrar_herramientas"]:
                     continue
-                tarjetas.append(ChatMessage(role="assistant", content=recortar(ev["resultado"], 300),
+                tarjetas.append(ChatMessage(role="assistant", content=p["directa"] if ev.get("directa") else recortar(ev["resultado"], 300),
                                             metadata={"title": p["consulto"].format(ev["nombre"])}))
             elif ev["tipo"] == "fuentes":
                 fuentes = ev["fuentes"]

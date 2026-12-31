@@ -106,7 +106,7 @@ def crear_herramientas(buscar):
         """
         return buscar(query)
 
-    @tool(parse_docstring=True)
+    @tool(parse_docstring=True, return_direct=True)
     def calculate_warranty(component: str, months_since_purchase: int, km: Optional[int] = None,
                            maintenance_up_to_date: Optional[bool] = None) -> str:
         """Berechnet anhand der Monate seit dem Kauf und des Kilometerstands, ob die Garantie von MotoRuta ein Bauteil abdeckt.
@@ -126,12 +126,12 @@ def crear_herramientas(buscar):
             textos = {"meses": f"das Motorrad ist {months_since_purchase} Monate alt und die Grenze liegt bei {lim_meses} Monaten",
                       "km": f"das Motorrad hat {_zahl(km)} km und die Grenze liegt bei {_zahl(lim_km)} km" if km is not None and lim_km else "",
                       "mantenimientos": "nicht alle Wartungen wurden in MotoRuta-Werkstätten durchgeführt (P04)"}
-            return f"Die Garantie gilt NICHT ({clausula}): " + "; ".join(textos[m] for m in motivos) + "."
+            return f"Die Garantie gilt nicht mehr (Klausel {clausula}): " + "; ".join(textos[m] for m in motivos) + "."
         condicion = ", sofern alle Wartungen in MotoRuta-Werkstätten durchgeführt wurden" if depende else ""
         limite = f"{lim_meses} Monate" + (f" oder {_zahl(lim_km)} km" if lim_km else "")
-        return f"Die Garantie GILT ({clausula}, Grenze: {limite}){condicion}."
+        return f"Die Garantie gilt noch (Klausel {clausula}, Grenze: {limite}){condicion}."
 
-    @tool(parse_docstring=True)
+    @tool(parse_docstring=True, return_direct=True)
     def get_order(order_number: str) -> str:
         """Fragt den Status einer Ersatzteilbestellung bei MotoRuta ab.
 
@@ -141,11 +141,12 @@ def crear_herramientas(buscar):
         p = PEDIDOS.get(order_number.strip().upper())
         if p is None:
             return f"Es gibt keine Bestellung mit der Nummer {order_number}."
-        # ganze Sätze: ein kleines Modell gibt sie zuverlässiger wieder als einzelne Angaben
-        texto = f"Ihre Bestellung {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (Stand: {p['fecha']})."
+        # return_direct: Diese Sätze gehen unverändert an die Person, damit das Modell keine Angaben verfälscht
+        texto = (f"Ihre Bestellung {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (Stand: {p['fecha']}). Ändern oder stornieren kann ich Bestellungen "
+                 "nicht; das geht telefonisch unter 601 555 0101 oder per WhatsApp unter 300 555 0102.")
         return texto + (f" Notizen zur Bestellung: {p['notas']}" if "notas" in p else "")
 
-    @tool(parse_docstring=True)
+    @tool(parse_docstring=True, return_direct=True)
     def get_motorcycle(licence_plate: str) -> str:
         """Fragt anhand des Kennzeichens die Daten eines Motorrads ab: Modell, Alter, Kilometerstand, Wartungen und ob die Garantie auf Motor, Getriebe und Starterbatterie noch gilt.
 
@@ -247,6 +248,7 @@ PAGINA = {
     "cambiar_idioma": "🌐 Sprache wechseln", "conversacion": "Gespräch mit Ruta",
     "inicio": "**Stellen Sie Ihre Frage oder wählen Sie ein Beispiel.**", "escribir": "Ihre Frage…",
     "metricas_vacias": "*Hier erscheinen die Messwerte zu jeder Antwort.*", "procesando": "⏳ *Wird bearbeitet…*",
+    "directa": "Angaben direkt aus dem System, nicht vom Modell umformuliert.",
     "consulto": "🔧 Abgefragt: {}", "fuentes": "Quellen", "fragmento": "Abschnitt",
     "panel": "Betriebsübersicht (Personal von MotoRuta)", "temperatura": "Temperatur (0 = immer dieselbe Antwort)",
     "mostrar_herramientas": "Verwendete Werkzeuge anzeigen", "usar_cache": "Cache für Dokumentfragen und Beispiele nutzen",

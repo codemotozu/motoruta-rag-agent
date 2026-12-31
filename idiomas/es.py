@@ -236,6 +236,7 @@ PAGINA = {
     "cambiar_idioma": "🌐 Cambiar idioma", "conversacion": "Conversación con Ruta",
     "inicio": "**Escriba su pregunta o elija un ejemplo.**", "escribir": "Escriba su pregunta…",
     "metricas_vacias": "*Las métricas de cada respuesta aparecen aquí.*", "procesando": "⏳ *Procesando…*",
+    "directa": "Datos tomados directamente del sistema, sin que el modelo los reescriba.",
     "consulto": "🔧 Consultó: {}", "fuentes": "Fuentes", "fragmento": "fragmento",
     "panel": "Panel de operación (personal de MotoRuta)", "temperatura": "Temperatura (0 = la misma respuesta siempre)",
     "mostrar_herramientas": "Mostrar las herramientas consultadas", "usar_cache": "Usar caché en preguntas de documentos y ejemplos",

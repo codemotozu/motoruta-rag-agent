@@ -71,8 +71,8 @@ def test_enrutador(codigo, mensaje, esperada):
 
 
 @pytest.mark.parametrize("codigo,llama,componentes,si,no", [
-    ("de", "calculate_warranty", ["Motor", "Getriebe", "Starterbatterie", "Antriebsbatterie"], "GILT", "NICHT"),
-    ("en", "calculate_warranty", ["engine", "gearbox", "starter battery", "traction battery"], "DOES", "NOT"),
+    ("de", "calculate_warranty", ["Motor", "Getriebe", "Starterbatterie", "Antriebsbatterie"], "gilt noch", "gilt nicht mehr"),
+    ("en", "calculate_warranty", ["engine", "gearbox", "starter battery", "traction battery"], "is still valid", "is no longer valid"),
     ("es", "calcular_garantia", ["motor", "caja de cambios", "batería de arranque", "batería de tracción"], "SÍ", "NO")])
 def test_garantia_igual_en_todos_los_idiomas(codigo, llama, componentes, si, no):
     h = next(x for x in app.HERRAMIENTAS[codigo] if x.name == llama)
@@ -147,3 +147,15 @@ def test_la_consulta_de_la_moto_trae_la_garantia_ya_calculada(codigo, vigente, v
     dentro = moto.invoke({"licence_plate": "KTR45F"}).split(". ")      # 14 meses y 9.500 km: motor sí, batería no
     fuera = moto.invoke({"licence_plate": "BCD34E"}).split(". ")       # 23.500 km: supera el límite del motor
     assert vigente in dentro[2] and vencida in dentro[3] and vencida in fuera[2]
+
+
+@pytest.mark.parametrize("codigo", ["de", "en"])
+def test_los_datos_del_sistema_llegan_sin_pasar_por_el_modelo(codigo):
+    i, hilo = app.IDIOMAS[codigo], f"directa-{codigo}"
+    s = app.ServicioRuta("prueba", codigo)
+    antes = len(app.llm.recibido)
+    f = list(s.atender(i.EJEMPLOS[3], hilo))[-1]
+    pedido = next(h for h in app.HERRAMIENTAS[codigo] if h.name == "get_order").invoke({"order_number": "PED-1043"})
+    assert f["respuesta"] == pedido and f["error"] is None and len(app.llm.recibido) == antes + 1
+    otra = list(s.atender(i.EJEMPLOS[4], hilo))[-1]      # la conversación sigue y conserva la memoria
+    assert otra["error"] is None and "KTR45F" in otra["respuesta"] and s.datos_previos(hilo) == {"pedido": "PED-1043", "placa": "KTR45F"}

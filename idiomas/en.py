@@ -102,7 +102,7 @@ def crear_herramientas(buscar):
         """
         return buscar(query)
 
-    @tool(parse_docstring=True)
+    @tool(parse_docstring=True, return_direct=True)
     def calculate_warranty(component: str, months_since_purchase: int, km: Optional[int] = None,
                            maintenance_up_to_date: Optional[bool] = None) -> str:
         """Calculates whether the MotoRuta warranty covers a component, based on the months since purchase and the mileage.
@@ -122,12 +122,12 @@ def crear_herramientas(buscar):
             textos = {"meses": f"the motorcycle is {months_since_purchase} months old and the limit is {lim_meses} months",
                       "km": f"the motorcycle has {km:,} km and the limit is {lim_km:,} km" if km is not None and lim_km else "",
                       "mantenimientos": "some maintenance was not done at MotoRuta workshops (P04)"}
-            return f"The warranty does NOT apply ({clausula}): " + "; ".join(textos[m] for m in motivos) + "."
+            return f"The warranty is no longer valid (clause {clausula}): " + "; ".join(textos[m] for m in motivos) + "."
         condicion = ", provided that all maintenance was done at MotoRuta workshops" if depende else ""
         limite = f"{lim_meses} months" + (f" or {lim_km:,} km" if lim_km else "")
-        return f"The warranty DOES apply ({clausula}, limit of {limite}){condicion}."
+        return f"The warranty is still valid (clause {clausula}, limit: {limite}){condicion}."
 
-    @tool(parse_docstring=True)
+    @tool(parse_docstring=True, return_direct=True)
     def get_order(order_number: str) -> str:
         """Looks up the status of a MotoRuta spare-part order.
 
@@ -137,11 +137,12 @@ def crear_herramientas(buscar):
         p = PEDIDOS.get(order_number.strip().upper())
         if p is None:
             return f"There is no order with the number {order_number}."
-        # full sentences: a small model repeats them more reliably than loose data
-        texto = f"Your order {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (as of {p['fecha']})."
+        # return_direct: these sentences reach the person unchanged, so the model cannot distort the data
+        texto = (f"Your order {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (as of {p['fecha']}). I cannot change or cancel orders; "
+                 "please call 601 555 0101 or write on WhatsApp to 300 555 0102 for that.")
         return texto + (f" Order notes: {p['notas']}" if "notas" in p else "")
 
-    @tool(parse_docstring=True)
+    @tool(parse_docstring=True, return_direct=True)
     def get_motorcycle(licence_plate: str) -> str:
         """Looks up a motorcycle by its licence plate: model, age, mileage, maintenance and whether the warranty on the engine, gearbox and starter battery is still valid.
 
@@ -239,6 +240,7 @@ PAGINA = {
     "cambiar_idioma": "🌐 Change language", "conversacion": "Conversation with Ruta",
     "inicio": "**Type your question or choose an example.**", "escribir": "Type your question…",
     "metricas_vacias": "*The metrics of each answer appear here.*", "procesando": "⏳ *Working on it…*",
+    "directa": "Data taken directly from the system, not reworded by the model.",
     "consulto": "🔧 Looked up: {}", "fuentes": "Sources", "fragmento": "fragment",
     "panel": "Operations panel (MotoRuta staff)", "temperatura": "Temperature (0 = always the same answer)",
     "mostrar_herramientas": "Show the tools that were used", "usar_cache": "Use the cache for document questions and examples",
