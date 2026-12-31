@@ -206,6 +206,12 @@ TEMAS_DOCUMENTOS = (r"warrant|guarantee|\boil\b|tyre|\btire|pressure|\bchain|spa
                     r"home delivery|\blend|replacement|\bpay|cheque|\bcheck\b|\bcard|spare|\bparts?\b|runt|transfer|\bsell|\bsold|"
                     r"report|complain|claim|refund|whatsapp|phone number|appointment|workshop|repair|running.?in|break.?in|"
                     r"\brange\b|\bwash|\bwait|\bbattery|address|where|\bkm\b.*\bmaint")
+# palabras del negocio: si no hay un tema más preciso, se busca en los documentos en vez de dejar que el modelo opine
+TEMAS_GENERALES = r"motorcycle|motorbike|\bbike\b|\bbring\b|\bhome\b|suba|chapinero|poblado|granada|medellin|bogota|\bcali\b"
+PATRON_SIN_DATO = r"have that information"
+AVISO_PARRAFO = 'I could not work out a clear answer. This section of the documents best matches your question:'
+PATRON_PREGUNTA = r"\b(what|how|where|when|who|which|can|could|may|must|do|does|is|are)\b"
+PATRON_PLACA_PALABRA = r"plate"
 CASO_CONCRETO = r"\d[\d.,]*\s*(month|km|kilomet|year|mile)|\b(bought|purchased|is|has|have)\b.*\d"
 # Requests for actions Ruta cannot perform: a fixed rule answers them, not the model
 PATRON_ACCION = (r"\bcancel|\b(send|email|text) me\b|\b(book|schedule|make)\b.*\bappointment|\b(change|delete) my order")

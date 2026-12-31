@@ -213,6 +213,12 @@ TEMAS_DOCUMENTOS = (r"garantie|gewahrleistung|\bol\b|olwechsel|motorol|reifen|dr
                     r"leih|ersatzmotorrad|ersatzteil|\bzahl|bezahl|scheck|karte|uberweis|runt|umschreib|verkauf|bericht|reklam|"
                     r"beschwer|erstatt|abbuch|whatsapp|telefonnummer|termin|werkstatt|reparatur|einfahren|reichweite|wasch|reinig|"
                     r"warten|warteraum|batterie|akku|adresse|\bwo\b")
+# palabras del negocio: si no hay un tema más preciso, se busca en los documentos en vez de dejar que el modelo opine
+TEMAS_GENERALES = r"motorr(a|ae)d|maschine|\bteile?n?\b|\bhol(en|t|st)?\b.*\bab\b|\bbring(en|t|st)?\b|\b(nach|zu) hause|suba|chapinero|poblado|granada|medellin|bogota|\bcali\b"
+PATRON_SIN_DATO = r"keine information"
+AVISO_PARRAFO = 'Eine eindeutige Antwort habe ich nicht formulieren können. Dieser Abschnitt aus den Dokumenten passt am besten zu Ihrer Frage:'
+PATRON_PREGUNTA = r"\b(was|wie|wo|wann|wer|welche\w*|kann|konnen|darf|durfen|muss|gibt|bieten|haben|akzeptieren)\b"
+PATRON_PLACA_PALABRA = r"kennzeichen"
 CASO_CONCRETO = r"\d[\d.,]*\s*(monat|km|kilomet|jahr)|\b(gekauft|ist|hat|habe)\b.*\d"
 # Bitten um Aktionen, die Ruta nicht ausführen kann: Darauf antwortet eine feste Regel, nicht das Modell
 PATRON_ACCION = (r"\bstornier|\bsenden sie|\bschicken sie|\b(schick|sende?) mir|\b(vereinbaren|buchen|reservieren) sie|"

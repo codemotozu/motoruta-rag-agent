@@ -197,6 +197,7 @@ TEMAS_DOCUMENTOS = (r"garantia|aceite|llanta|presion|cadena|bujia|filtro|freno|s
                     r"cuesta|cuanto vale|bale|valor|mantenimiento|revision|cargador|carga|electric|recog|domicilio|prest|"
                     r"reemplazo|pago|pagar|cheque|tarjeta|repuesto|runt|traspaso|vend|informe|reclam|cobr|devuelv|"
                     r"whatsapp|cita|taller|rodaje|autonomia|lavar|lavado")
+TEMAS_GENERALES = PATRON_SIN_DATO = AVISO_PARRAFO = PATRON_PREGUNTA = PATRON_PLACA_PALABRA = None      # como en la versión evaluada
 CASO_CONCRETO = r"\d[\d.]*\s*(mes|meses|km|kilometr|ano|anos)|\b(compre|comprada|comprado|tiene|lleva|tengo)\b.*\d"
 PATRON_ACCION = MENSAJE_ACCION = None      # en español responde el modelo, como en la versión evaluada
 CONSULTA_FIJA, PATRON_PEDIDO_CONOCIDO, MENSAJE_SIN_RESPALDO = False, None, None

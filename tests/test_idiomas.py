@@ -50,7 +50,7 @@ def test_ejemplos_van_por_el_camino_correcto(codigo):
 RUTAS = {
     "de": [("Hallo, wie geht es Ihnen?", "regla"), ("Danke, das war alles.", "regla"), ("Wer bist du?", "regla"), ("Hallo, was kostet eine Wartung?", DOCS),
            ("Was deckt die Garantie ab?", DOCS), ("Wann muss ich das Öl wechseln?", DOCS), ("Was kostet eine Wartung?", DOCS),
-           ("Kann ich mit Kreditkarte bezahlen?", DOCS), ("Wo ist Ihre Filiale in Cali?", DOCS), ("Holen Sie das Motorrad ab?", AGENTE),
+           ("Kann ich mit Kreditkarte bezahlen?", DOCS), ("Wo ist Ihre Filiale in Cali?", DOCS), ("Holen Sie das Motorrad ab?", DOCS), ("Und wie war mein Kennzeichen?", AGENTE),
            ("Bieten Sie einen Abholservice an?", DOCS), ("Wie weit komme ich mit einem Elektromotorrad?", DOCS),
            ("Mein Motorrad ist 30 Monate alt. Habe ich noch Garantie auf den Motor?", AGENTE),
            ("Mein Motorrad hat 25.000 km, ist das Getriebe abgedeckt?", AGENTE), ("Was ist die Hauptstadt von Frankreich?", AGENTE),
@@ -243,3 +243,35 @@ def test_charla_con_errores_de_tecleo(codigo, mensaje, tipo):
                                              ("en", "What is your name?"), ("es", "Cuénteme un chiste"), ("es", "¿Cuál es mi nombre?")])
 def test_las_preguntas_libres_siguen_yendo_al_agente(codigo, mensaje):
     assert app.enrutar(mensaje, app.IDIOMAS[codigo])[0] == AGENTE
+
+
+@pytest.mark.parametrize("codigo, mensaje, piezas", [
+    ("de", "Wie steht es um meine Bestellung PED-1043, und wie lange gilt die Garantie auf die Starterbatterie?", ["18. November", "Batterie"]),
+    ("en", "How is my order PED-1043 going, and how long does the starter battery warranty last?", ["18 November", "battery"])])
+def test_dos_preguntas_en_un_mensaje(codigo, mensaje, piezas, monkeypatch):
+    i, s = app.IDIOMAS[codigo], app.ServicioPortafolio("prueba", codigo)
+    f = list(s.atender(mensaje, "doble"))[-1]
+    assert all(p in f["respuesta"] for p in piezas) and f["fuentes"] and f["error"] is None
+    # sin GPU, el pedido se responde igual y la otra parte muestra el párrafo
+
+    def sin_cuota(*a, **k):
+        raise RuntimeError("GPU quota")
+    monkeypatch.setattr(type(app.llm), "_generate", sin_cuota)
+    f = list(s.atender(mensaje, "doble2"))[-1]
+    assert piezas[0] in f["respuesta"] and i.CUOTA_DOCUMENTO in f["respuesta"]
+
+
+@pytest.mark.parametrize("codigo", ["de", "en"])
+def test_una_sola_pregunta_no_se_responde_dos_veces(codigo):
+    i = app.IDIOMAS[codigo]
+    assert all(app.segunda_pregunta(m, i, app.consultas_fijas(m, i, app.datos_en(m, i))) is None for m in i.EJEMPLOS)
+
+
+@pytest.mark.parametrize("codigo, frase", [("de", "Dazu habe ich in den Dokumenten von MotoRuta keine Information."), ("en", "I don't have that information in the MotoRuta documents.")])
+def test_si_el_modelo_dice_que_no_sabe_se_muestra_el_parrafo(codigo, frase, monkeypatch):
+    from langchain_core.messages import AIMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
+    monkeypatch.setattr(type(app.llm), "_generate", lambda *a, **k: ChatResult(generations=[ChatGeneration(message=AIMessage(content=frase))]))
+    i = app.IDIOMAS[codigo]
+    f = list(app.ServicioRuta("prueba", codigo).atender(i.EJEMPLOS[2], "sd"))[-1]
+    assert f["respuesta"].startswith(i.AVISO_PARRAFO) and frase not in f["respuesta"]

@@ -479,6 +479,8 @@ def enrutar(mensaje, idioma, datos=None):
         return "documentos", idioma.MOTIVOS["documentos"]
     if frase := frase_conocida(solo_palabras, idioma):
         return "regla", idioma.MOTIVOS[frase]
+    if idioma.TEMAS_GENERALES and re.search(idioma.TEMAS_GENERALES, t) and not re.search(idioma.PATRON_PLACA_PALABRA, t):
+        return "documentos", idioma.MOTIVOS["documentos"]
     return "agente", idioma.MOTIVOS["otro"]
 
 
@@ -503,6 +505,24 @@ def consultas_fijas(mensaje, idioma, datos):
     elif garantia and datos.get("placa") and not consultas:
         consultas.append((3, [datos["placa"]]))
     return consultas
+
+
+def segunda_pregunta(mensaje, idioma, fijas):
+    """Si además de un pedido o una placa preguntan por un tema de los documentos, devuelve esa parte del mensaje."""
+    if not any(n in (2, 3) for n, _ in fijas):
+        return None
+    for parte in re.split(r"[?!;]|\.\s|,?\s+(?:und|and)\s+", mensaje):
+        t = normalizar(parte)
+        if (len(t.split()) < 3 or re.search(PATRON_PEDIDO, parte) or re.search(idioma.PATRON_PLACA, parte)
+                or not re.search(idioma.PATRON_PREGUNTA, t) or not re.search(idioma.TEMAS_DOCUMENTOS, t)):
+            continue
+        # lo que ya contesta la consulta del sistema no se pregunta dos veces
+        if re.search(idioma.PATRON_GARANTIA, t) and any(n == 3 for n, _ in fijas):
+            continue
+        if re.search(idioma.PATRON_PEDIDO_CONOCIDO, t) and any(n == 2 for n, _ in fijas):
+            continue
+        return parte.strip() + "?"
+    return None
 
 
 def cifras(texto):
@@ -566,6 +586,28 @@ class ServicioRuta:
         conocidas = cifras(self.idioma.SYSTEM_AGENTE).union(*[cifras(m.content) for m in mensajes[:-1]])
         return bool(cifras(texto) - conocidas)
 
+    def parrafo(self, docs, aviso):
+        """El párrafo que mejor corresponde a la pregunta, tal cual está en los documentos."""
+        utiles = [d for d in docs if len(d.page_content) > 80][:1]
+        return (f"{aviso}\n\n> " + re.sub(r"^\[P\d+\]\s*", "", utiles[0].page_content)) if utiles else ""
+
+    def sin_dato(self, texto):
+        """True si el modelo dijo que no tiene la información (en alemán e inglés se muestra entonces el párrafo encontrado)."""
+        return bool(self.idioma.PATRON_SIN_DATO) and re.search(self.idioma.PATRON_SIN_DATO, normalizar(texto)) is not None
+
+    def responder_parte(self, pregunta, temperatura):
+        """Responde con los documentos la segunda pregunta de un mensaje. Si no hay GPU, entrega el párrafo."""
+        docs = self.documentos.buscar(pregunta)
+        cadena = self.prompt_rag | self.modelo(temperatura) | StrOutputParser()
+        try:
+            texto = cadena.invoke({"contexto": self.documentos.contexto(docs), "pregunta": pregunta})
+            aviso = self.idioma.AVISO_PARRAFO
+        except Exception:
+            texto, aviso = "", self.idioma.CUOTA_DOCUMENTO
+        if not texto.strip() or self.sin_dato(texto):
+            texto = self.parrafo(docs, aviso)
+        return texto, self.documentos.fuentes(docs)
+
     def atender(self, mensaje, hilo, temperatura=0.0, usar_cache=True):
         inicio, n0 = time.perf_counter(), len(REGISTRO_LLM)
         cfg = {"configurable": {"thread_id": hilo}, "recursion_limit": 80}   # cada filtro suma pasos; el tope real son 6 llamadas al modelo
@@ -587,6 +629,13 @@ class ServicioRuta:
                 texto, primero = "\n\n".join(resultados) or self.respuesta_fija(motivo), time.perf_counter() - inicio
                 self.agente().update_state(cfg, {"messages": [HumanMessage(limpio), AIMessage(texto)]})
                 yield {"tipo": "texto", "delta": texto}
+                if otra := segunda_pregunta(limpio, self.idioma, fijas):
+                    extra, fuentes = self.responder_parte(otra, temperatura)
+                    if extra:
+                        texto += "\n\n" + extra
+                        self.agente().update_state(cfg, {"messages": [AIMessage(extra)]}, as_node="model")
+                        yield {"tipo": "texto", "delta": "\n\n" + extra}
+                        yield {"tipo": "fuentes", "fuentes": fuentes}
             elif ruta == "documentos":
                 clave = normalizar(limpio)
                 cacheable = usar_cache and not temperatura and not tipos_pii
@@ -603,6 +652,9 @@ class ServicioRuta:
                             primero = primero if primero is not None else time.perf_counter() - inicio
                             texto += delta
                             yield {"tipo": "texto", "delta": delta}
+                    if self.sin_dato(texto) and (parrafo := self.parrafo(docs, self.idioma.AVISO_PARRAFO)):
+                        texto = parrafo
+                        yield {"tipo": "reemplazo", "texto": texto}
                     if cacheable and texto.strip():
                         self.cache[clave] = (texto, fuentes)
                 # el turno queda en la memoria de la conversación aunque no haya pasado por el agente
@@ -704,10 +756,9 @@ class ServicioPortafolio(ServicioRuta):
                 if ev["tipo"] == "fin" and es_cuota_gpu(ev.get("error")):   # explicar la cuota, no un "error técnico"
                     texto = self.idioma.MENSAJE_CUOTA
                     if ev["ruta"] == "documentos":      # la búsqueda no usa GPU: se muestra el párrafo que mejor corresponde
-                        docs = [d for d in self.documentos.buscar(ev["mensaje"]) if len(d.page_content) > 80][:1]
-                        if docs:
-                            parrafo = re.sub(r"^\[P\d+\]\s*", "", docs[0].page_content)
-                            texto = f"{self.idioma.CUOTA_DOCUMENTO}\n\n> {parrafo}"
+                        docs = self.documentos.buscar(ev["mensaje"])
+                        if parrafo := self.parrafo(docs, self.idioma.CUOTA_DOCUMENTO):
+                            texto = parrafo
                             yield {"tipo": "fuentes", "fuentes": self.documentos.fuentes(docs)}
                     yield {"tipo": "reemplazo", "texto": texto}
                     ev = {**ev, "respuesta": texto}
