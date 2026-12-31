@@ -90,6 +90,11 @@ COMPONENTES = (("traccion", r"traction|electric|drive battery"), ("arranque", r"
                ("motor", r"engine|motor"))
 
 
+NOMBRES_COMPONENTES = {"traccion": "the traction battery", "arranque": "the starter battery", "caja": "the gearbox",
+                       "motor": "the engine"}
+PATRON_MESES, PATRON_ANOS = r"(\d+)[\s-]*month", r"(\d+)[\s-]*year"
+
+
 def crear_herramientas(buscar):
     """Tools for the agent. buscar(query) returns the document fragments in this language."""
 
@@ -122,10 +127,10 @@ def crear_herramientas(buscar):
             textos = {"meses": f"the motorcycle is {months_since_purchase} months old and the limit is {lim_meses} months",
                       "km": f"the motorcycle has {km:,} km and the limit is {lim_km:,} km" if km is not None and lim_km else "",
                       "mantenimientos": "some maintenance was not done at MotoRuta workshops (P04)"}
-            return f"The warranty is no longer valid (clause {clausula}): " + "; ".join(textos[m] for m in motivos) + "."
+            return f"The warranty on {NOMBRES_COMPONENTES[clave]} is no longer valid (clause {clausula}): " + "; ".join(textos[m] for m in motivos) + "."
         condicion = ", provided that all maintenance was done at MotoRuta workshops" if depende else ""
         limite = f"{lim_meses} months" + (f" or {lim_km:,} km" if lim_km else "")
-        return f"The warranty is still valid (clause {clausula}, limit: {limite}){condicion}."
+        return f"The warranty on {NOMBRES_COMPONENTES[clave]} is still valid (clause {clausula}, limit: {limite}){condicion}."
 
     @tool(parse_docstring=True, return_direct=True)
     def get_order(order_number: str) -> str:
@@ -211,7 +216,7 @@ MENSAJE_ACCION = ("I'm afraid I can't do that for you: I only look up informatio
 CONSULTA_FIJA = True
 PATRON_PEDIDO_CONOCIDO = r"\border\b|deliver|\bparts?\b"
 MENSAJE_SIN_RESPALDO = ("I have no confirmed information about that. To check an order I need its number (for example PED-1043), and to "
-                        "check the warranty I need the licence plate (for example KTR45F).")
+                        "check the warranty I need the licence plate (for example KTR45F) or the motorcycle's age in months and its mileage.")
 MOTIVOS = {"accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
            "documentos": "topic covered by the documents", "otro": "conversation, follow-up or other topic"}
 

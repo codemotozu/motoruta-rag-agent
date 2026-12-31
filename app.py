@@ -466,15 +466,25 @@ def enrutar(mensaje, idioma, datos=None):
 
 
 def consultas_fijas(mensaje, idioma, datos):
-    """Consultas que hace el código sin preguntarle al modelo: [(índice de la herramienta, dato)]. Con un pedido o una placa
-    en el mensaje, o conocidos de antes si se vuelve a preguntar por ellos, el modelo no decide si consulta o no."""
+    """Consultas que hace el código sin preguntarle al modelo: [(índice de la herramienta, argumentos)]. Con un pedido o una
+    placa en el mensaje, o conocidos de antes si se vuelve a preguntar por ellos, el modelo no decide si consulta o no. Lo
+    mismo cuando preguntan por la garantía y dicen la edad de la moto."""
     if not idioma.CONSULTA_FIJA:
         return []
     ahora, t, consultas = datos_en(mensaje, idioma), normalizar(mensaje), []
     if "pedido" in ahora or ("placa" not in ahora and datos.get("pedido") and re.search(idioma.PATRON_PEDIDO_CONOCIDO, t)):
-        consultas.append((2, datos["pedido"]))
-    if "placa" in ahora or (not consultas and datos.get("placa") and re.search(idioma.PATRON_GARANTIA, t)):
-        consultas.append((3, datos["placa"]))
+        consultas.append((2, [datos["pedido"]]))
+    garantia = re.search(idioma.PATRON_GARANTIA, t)
+    meses, anos = re.search(idioma.PATRON_MESES, t), re.search(idioma.PATRON_ANOS, t)
+    if "placa" in ahora:
+        consultas.append((3, [datos["placa"]]))
+    elif garantia and (meses or anos):
+        km = re.search(r"(\d[\d.,]*)\s*(?:km|kilomet)", t)
+        componente = next((k for k, patron in idioma.COMPONENTES if re.search(patron, t)), "motor")
+        consultas.append((1, [idioma.NOMBRES_COMPONENTES[componente], int(meses[1]) if meses else 12 * int(anos[1]),
+                              int(re.sub(r"\D", "", km[1])) if km else None]))
+    elif garantia and datos.get("placa") and not consultas:
+        consultas.append((3, [datos["placa"]]))
     return consultas
 
 
@@ -547,9 +557,9 @@ class ServicioRuta:
         texto, llamadas, resultados, fuentes, primero, de_cache, error, bloqueada = "", [], [], [], None, False, None, False
         try:
             if ruta == "regla":
-                for n, dato in fijas:
+                for n, valores in fijas:
                     herramienta = HERRAMIENTAS[self.codigo][n]
-                    args = {next(iter(herramienta.args)): dato}
+                    args = {k: v for k, v in zip(herramienta.args, valores) if v is not None}
                     resultados.append(re.sub(PATRON_INSTRUCCION, self.idioma.INSTRUCCION_ELIMINADA, herramienta.invoke(args)))
                     llamadas.append({"name": herramienta.name, "args": json.dumps(args, ensure_ascii=False)})
                     yield {"tipo": "herramienta", "nombre": herramienta.name, "resultado": resultados[-1], "directa": True}

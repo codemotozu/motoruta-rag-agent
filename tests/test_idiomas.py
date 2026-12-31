@@ -203,3 +203,13 @@ def test_los_ejemplos_guardados_son_de_la_pagina_y_sus_fuentes_existen(codigo):
     assert {app.normalizar(m) for m in i.EJEMPLOS[:3]} <= set(guardadas) <= {app.normalizar(m) for m in i.EJEMPLOS}
     todas = set(app.DOCUMENTOS[codigo].fuentes(app.DOCUMENTOS[codigo].fragmentos))
     assert all(set(g["fin"]["fuentes"]) <= todas for g in guardadas.values())
+
+
+@pytest.mark.parametrize("codigo, mensaje, piezas", [
+    ("de", "Mein Motorrad ist 30 Monate alt und hat 25.000 km. Gilt die Garantie auf den Motor noch?", ["den Motor gilt nicht mehr", "30 Monate", "25.000"]),
+    ("de", "Mein Motorrad ist 1 Jahr alt, habe ich noch Garantie auf das Getriebe?", ["das Getriebe gilt noch", "sofern"]),
+    ("en", "My motorcycle is 30 months old. Is the engine still under warranty?", ["the engine is no longer valid", "30 months"]),
+    ("en", "My bike is 10 months old and has 8,500 km. Is the starter battery under warranty?", ["the starter battery is still valid"])])
+def test_garantia_con_la_edad_de_la_moto_la_calcula_el_codigo(codigo, mensaje, piezas):
+    antes, f = len(app.llm.recibido), atender(codigo, mensaje)
+    assert all(p in f["respuesta"] for p in piezas) and len(app.llm.recibido) == antes, f["respuesta"]

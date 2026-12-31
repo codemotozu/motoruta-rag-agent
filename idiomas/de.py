@@ -90,6 +90,11 @@ COMPONENTES = (("traccion", r"antrieb|traktion|elektro"), ("arranque", r"starter
                ("motor", r"motor"))
 
 
+NOMBRES_COMPONENTES = {"traccion": "die Antriebsbatterie", "arranque": "die Starterbatterie", "caja": "das Getriebe",
+                       "motor": "den Motor"}
+PATRON_MESES, PATRON_ANOS = r"(\d+)\s*monat", r"(\d+)\s*jahr"
+
+
 def _zahl(n):
     return f"{n:,}".replace(",", ".")
 
@@ -126,10 +131,10 @@ def crear_herramientas(buscar):
             textos = {"meses": f"das Motorrad ist {months_since_purchase} Monate alt und die Grenze liegt bei {lim_meses} Monaten",
                       "km": f"das Motorrad hat {_zahl(km)} km und die Grenze liegt bei {_zahl(lim_km)} km" if km is not None and lim_km else "",
                       "mantenimientos": "nicht alle Wartungen wurden in MotoRuta-Werkstätten durchgeführt (P04)"}
-            return f"Die Garantie gilt nicht mehr (Klausel {clausula}): " + "; ".join(textos[m] for m in motivos) + "."
+            return f"Die Garantie auf {NOMBRES_COMPONENTES[clave]} gilt nicht mehr (Klausel {clausula}): " + "; ".join(textos[m] for m in motivos) + "."
         condicion = ", sofern alle Wartungen in MotoRuta-Werkstätten durchgeführt wurden" if depende else ""
         limite = f"{lim_meses} Monate" + (f" oder {_zahl(lim_km)} km" if lim_km else "")
-        return f"Die Garantie gilt noch (Klausel {clausula}, Grenze: {limite}){condicion}."
+        return f"Die Garantie auf {NOMBRES_COMPONENTES[clave]} gilt noch (Klausel {clausula}, Grenze: {limite}){condicion}."
 
     @tool(parse_docstring=True, return_direct=True)
     def get_order(order_number: str) -> str:
@@ -219,7 +224,8 @@ MENSAJE_ACCION = ("Das kann ich leider nicht für Sie erledigen: Ich frage nur I
 CONSULTA_FIJA = True
 PATRON_PEDIDO_CONOCIDO = r"bestell|liefer|ersatzteil"
 MENSAJE_SIN_RESPALDO = ("Dazu habe ich keine gesicherte Information. Für den Stand einer Bestellung brauche ich die Bestellnummer "
-                        "(zum Beispiel PED-1043), für die Garantie das Kennzeichen (zum Beispiel KTR45F).")
+                        "(zum Beispiel PED-1043), für die Garantie das Kennzeichen "
+                        "(zum Beispiel KTR45F) oder das Alter des Motorrads in Monaten und den Kilometerstand.")
 MOTIVOS = {"accion": "Aktion, die Ruta nicht ausführen kann", "pedido_o_placa": "enthält eine Bestellung oder ein Kennzeichen", "garantia": "Garantie in einem konkreten Fall",
            "documentos": "Thema aus den Dokumenten", "otro": "Gespräch, Rückfrage oder anderes Thema"}
 
