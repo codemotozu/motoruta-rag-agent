@@ -12,7 +12,7 @@ It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and 
 
 | Part | Implementation |
 |---|---|
-| **Router** | Rules in code decide, without spending tokens, whether a message goes to the RAG chain or to the agent |
+| **Router** | Rules in code decide, without spending tokens, whether a message goes to the RAG chain or to the agent. In German and English, requests for actions the assistant cannot perform (such as cancelling an order) get a fixed answer without the model |
 | **RAG chain** | `prompt \| llm \| parser` over 41 chunks (one paragraph each), multilingual E5 embeddings, top 3 chunks, sources cited |
 | **Agent** | LangChain `create_agent` with 4 **read-only** tools: search the documents, calculate the warranty (done in code, not by the LLM), look up an order, look up a motorcycle. In German and English, order, motorcycle and warranty data reaches the user exactly as the tool returns it, because the small model distorted some of it when rewording |
 | **Languages** | One package per language in `idiomas/`: translated documents with their own index, tools, instructions, router rules and page texts. The warranty calculation is shared, so the result is the same in every language |

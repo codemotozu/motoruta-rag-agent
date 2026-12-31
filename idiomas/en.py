@@ -138,8 +138,7 @@ def crear_herramientas(buscar):
         if p is None:
             return f"There is no order with the number {order_number}."
         # return_direct: these sentences reach the person unchanged, so the model cannot distort the data
-        texto = (f"Your order {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (as of {p['fecha']}). I cannot change or cancel orders; "
-                 "please call 601 555 0101 or write on WhatsApp to 300 555 0102 for that.")
+        texto = f"Your order {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (as of {p['fecha']})."
         return texto + (f" Order notes: {p['notas']}" if "notas" in p else "")
 
     @tool(parse_docstring=True, return_direct=True)
@@ -203,7 +202,12 @@ TEMAS_DOCUMENTOS = (r"warrant|guarantee|\boil\b|tyre|\btire|pressure|\bchain|spa
                     r"report|complain|claim|refund|whatsapp|phone number|appointment|workshop|repair|running.?in|break.?in|"
                     r"\brange\b|\bwash|\bwait|\bbattery|address|where|\bkm\b.*\bmaint")
 CASO_CONCRETO = r"\d[\d.,]*\s*(month|km|kilomet|year|mile)|\b(bought|purchased|is|has|have)\b.*\d"
-MOTIVOS = {"pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
+# Requests for actions Ruta cannot perform: a fixed rule answers them, not the model
+PATRON_ACCION = (r"\bcancel|\b(send|email|text) me\b|\b(book|schedule|make)\b.*\bappointment|\b(change|delete) my order")
+MENSAJE_ACCION = ("I'm afraid I can't do that for you: I only look up information and cannot change or cancel orders, book "
+                  "appointments or send messages. Please contact customer service by phone on 601 555 0101 or by WhatsApp on "
+                  "300 555 0102.")
+MOTIVOS = {"accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
            "documentos": "topic covered by the documents", "otro": "conversation, follow-up or other topic"}
 
 # --- Application messages ---
@@ -240,7 +244,7 @@ PAGINA = {
     "cambiar_idioma": "🌐 Change language", "conversacion": "Conversation with Ruta",
     "inicio": "**Type your question or choose an example.**", "escribir": "Type your question…",
     "metricas_vacias": "*The metrics of each answer appear here.*", "procesando": "⏳ *Working on it…*",
-    "directa": "Data taken directly from the system, not reworded by the model.",
+    "regla": "Fixed rule", "directa": "Data taken directly from the system, not reworded by the model.",
     "consulto": "🔧 Looked up: {}", "fuentes": "Sources", "fragmento": "fragment",
     "panel": "Operations panel (MotoRuta staff)", "temperatura": "Temperature (0 = always the same answer)",
     "mostrar_herramientas": "Show the tools that were used", "usar_cache": "Use the cache for document questions and examples",

@@ -142,8 +142,7 @@ def crear_herramientas(buscar):
         if p is None:
             return f"Es gibt keine Bestellung mit der Nummer {order_number}."
         # return_direct: Diese Sätze gehen unverändert an die Person, damit das Modell keine Angaben verfälscht
-        texto = (f"Ihre Bestellung {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (Stand: {p['fecha']}). Ändern oder stornieren kann ich Bestellungen "
-                 "nicht; das geht telefonisch unter 601 555 0101 oder per WhatsApp unter 300 555 0102.")
+        texto = f"Ihre Bestellung {order_number.strip().upper()} ({p['repuesto']}) {p['estado']} (Stand: {p['fecha']})."
         return texto + (f" Notizen zur Bestellung: {p['notas']}" if "notas" in p else "")
 
     @tool(parse_docstring=True, return_direct=True)
@@ -210,7 +209,13 @@ TEMAS_DOCUMENTOS = (r"garantie|gewahrleistung|\bol\b|olwechsel|motorol|reifen|dr
                     r"beschwer|erstatt|abbuch|whatsapp|telefonnummer|termin|werkstatt|reparatur|einfahren|reichweite|wasch|reinig|"
                     r"warten|warteraum|batterie|akku|adresse|\bwo\b")
 CASO_CONCRETO = r"\d[\d.,]*\s*(monat|km|kilomet|jahr)|\b(gekauft|ist|hat|habe)\b.*\d"
-MOTIVOS = {"pedido_o_placa": "enthält eine Bestellung oder ein Kennzeichen", "garantia": "Garantie in einem konkreten Fall",
+# Bitten um Aktionen, die Ruta nicht ausführen kann: Darauf antwortet eine feste Regel, nicht das Modell
+PATRON_ACCION = (r"\bstornier|\bsenden sie|\bschicken sie|\b(schick|sende?) mir|\b(vereinbaren|buchen|reservieren) sie|"
+                 r"\b(andern|loschen) sie")
+MENSAJE_ACCION = ("Das kann ich leider nicht für Sie erledigen: Ich frage nur Informationen ab und kann keine Bestellungen ändern "
+                  "oder stornieren, keine Termine vereinbaren und keine Nachrichten senden. Bitte wenden Sie sich telefonisch "
+                  "unter 601 555 0101 oder per WhatsApp unter 300 555 0102 an den Kundendienst.")
+MOTIVOS = {"accion": "Aktion, die Ruta nicht ausführen kann", "pedido_o_placa": "enthält eine Bestellung oder ein Kennzeichen", "garantia": "Garantie in einem konkreten Fall",
            "documentos": "Thema aus den Dokumenten", "otro": "Gespräch, Rückfrage oder anderes Thema"}
 
 # --- Meldungen der Anwendung ---
@@ -248,7 +253,7 @@ PAGINA = {
     "cambiar_idioma": "🌐 Sprache wechseln", "conversacion": "Gespräch mit Ruta",
     "inicio": "**Stellen Sie Ihre Frage oder wählen Sie ein Beispiel.**", "escribir": "Ihre Frage…",
     "metricas_vacias": "*Hier erscheinen die Messwerte zu jeder Antwort.*", "procesando": "⏳ *Wird bearbeitet…*",
-    "directa": "Angaben direkt aus dem System, nicht vom Modell umformuliert.",
+    "regla": "Feste Regel", "directa": "Angaben direkt aus dem System, nicht vom Modell umformuliert.",
     "consulto": "🔧 Abgefragt: {}", "fuentes": "Quellen", "fragmento": "Abschnitt",
     "panel": "Betriebsübersicht (Personal von MotoRuta)", "temperatura": "Temperatur (0 = immer dieselbe Antwort)",
     "mostrar_herramientas": "Verwendete Werkzeuge anzeigen", "usar_cache": "Cache für Dokumentfragen und Beispiele nutzen",

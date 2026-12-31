@@ -43,7 +43,8 @@ def test_los_modulos_definen_lo_mismo():
 @pytest.mark.parametrize("codigo", CODIGOS)
 def test_ejemplos_van_por_el_camino_correcto(codigo):
     i = app.IDIOMAS[codigo]
-    assert [app.enrutar(m, i)[0] for m in i.EJEMPLOS] == [DOCS, DOCS, DOCS, AGENTE, AGENTE, AGENTE]
+    assert [app.enrutar(m, i)[0] for m in i.EJEMPLOS] == [DOCS, DOCS, DOCS, AGENTE, AGENTE,
+                                                          AGENTE if codigo == "es" else "regla"]
 
 
 RUTAS = {
@@ -159,3 +160,15 @@ def test_los_datos_del_sistema_llegan_sin_pasar_por_el_modelo(codigo):
     assert f["respuesta"] == pedido and f["error"] is None and len(app.llm.recibido) == antes + 1
     otra = list(s.atender(i.EJEMPLOS[4], hilo))[-1]      # la conversación sigue y conserva la memoria
     assert otra["error"] is None and "KTR45F" in otra["respuesta"] and s.datos_previos(hilo) == {"pedido": "PED-1043", "placa": "KTR45F"}
+
+
+@pytest.mark.parametrize("codigo, mensaje, esperada", [
+    ("de", "Stornieren Sie meine Bestellung PED-1043 und senden Sie mir eine Bestätigung per E-Mail.", "regla"),
+    ("de", "Vereinbaren Sie bitte einen Termin für mich.", "regla"), ("de", "Wie vereinbare ich einen Werkstatttermin?", "documentos"),
+    ("en", "Cancel my order PED-1043 and send me a confirmation email.", "regla"), ("en", "Where is my order PED-1043?", "agente"),
+    ("es", "Cancele mi pedido PED-1043 y envíeme un correo de confirmación.", "agente")])
+def test_las_acciones_que_no_puede_hacer_las_responde_una_regla(codigo, mensaje, esperada):
+    antes, f = len(app.llm.recibido), atender(codigo, mensaje)
+    assert f["ruta"] == esperada and f["error"] is None
+    if esperada == "regla":
+        assert f["respuesta"] == app.IDIOMAS[codigo].MENSAJE_ACCION and len(app.llm.recibido) == antes

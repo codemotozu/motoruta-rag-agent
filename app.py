@@ -451,9 +451,11 @@ def middleware_seguridad(idioma):
 
 # --- Enrutador (sección 4.4) --------------------------------------------------------------------------------------
 def enrutar(mensaje, idioma, datos=None):
-    """Devuelve (ruta, motivo). ruta: 'documentos' (cadena RAG) o 'agente'."""
+    """Devuelve (ruta, motivo). ruta: 'documentos' (cadena RAG), 'agente' o 'regla' (respuesta fija, sin modelo)."""
     datos = datos or {}
     t = normalizar(mensaje)
+    if idioma.PATRON_ACCION and re.search(idioma.PATRON_ACCION, t):
+        return "regla", idioma.MOTIVOS["accion"]
     if re.search(PATRON_PEDIDO, mensaje) or re.search(idioma.PATRON_PLACA, mensaje):
         return "agente", idioma.MOTIVOS["pedido_o_placa"]
     if re.search(idioma.PATRON_GARANTIA, t) and (re.search(idioma.CASO_CONCRETO, t) or datos.get("placa")):
@@ -516,7 +518,11 @@ class ServicioRuta:
         ruta, motivo = enrutar(limpio, self.idioma, datos)
         texto, llamadas, resultados, fuentes, primero, de_cache, error, bloqueada = "", [], [], [], None, False, None, False
         try:
-            if ruta == "documentos":
+            if ruta == "regla":
+                texto, primero = self.idioma.MENSAJE_ACCION, time.perf_counter() - inicio
+                self.agente().update_state(cfg, {"messages": [HumanMessage(limpio), AIMessage(texto)]})
+                yield {"tipo": "texto", "delta": texto}
+            elif ruta == "documentos":
                 clave = normalizar(limpio)
                 cacheable = usar_cache and not temperatura and not tipos_pii
                 if cacheable and clave in self.cache:
@@ -590,7 +596,7 @@ def formatear_metricas(f, idioma):
     def segundos(valor):
         return "—" if valor is None else f"{valor:.1f} s".replace(".", p["decimal"])
 
-    return p["metricas"].format(ruta=p["cadena"] if f["ruta"] == "documentos" else p["agente"], motivo=f["motivo"],
+    return p["metricas"].format(ruta=p[{"documentos": "cadena", "regla": "regla"}.get(f["ruta"], "agente")], motivo=f["motivo"],
                                 herramientas=f["herramientas"], primero=segundos(f["primer texto (s)"]), total=segundos(f["total (s)"]),
                                 entrada=f["tokens de entrada"], salida=f["tokens de salida"],
                                 cache=p["si"] if f["caché"] else p["no"], datos=f["datos enmascarados"])
