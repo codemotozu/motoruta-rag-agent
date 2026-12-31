@@ -89,7 +89,7 @@ def test_garantia_igual_en_todos_los_idiomas(codigo, llama, componentes, si, no)
 def test_pedido_y_memoria(codigo, pieza):
     s = app.ServicioRuta("prueba", codigo)
     f = atender(codigo, app.IDIOMAS[codigo].EJEMPLOS[3], "a", s)
-    assert pieza in f["respuesta"] and f["ruta"] == AGENTE
+    assert pieza in f["respuesta"] and f["ruta"] == (AGENTE if codigo == "es" else "regla")
     assert s.datos_previos("a") == {"pedido": "PED-1043"} and s.datos_previos("b") == {}
 
 
@@ -151,7 +151,8 @@ def test_la_consulta_de_la_moto_trae_la_garantia_ya_calculada(codigo, vigente, v
 
 
 @pytest.mark.parametrize("codigo", ["de", "en"])
-def test_los_datos_del_sistema_llegan_sin_pasar_por_el_modelo(codigo):
+def test_si_el_modelo_consulta_el_resultado_llega_tal_cual(codigo, monkeypatch):
+    monkeypatch.setattr(app, "consultas_fijas", lambda *a: [])      # como si el modelo decidiera la consulta
     i, hilo = app.IDIOMAS[codigo], f"directa-{codigo}"
     s = app.ServicioRuta("prueba", codigo)
     antes = len(app.llm.recibido)
@@ -165,10 +166,40 @@ def test_los_datos_del_sistema_llegan_sin_pasar_por_el_modelo(codigo):
 @pytest.mark.parametrize("codigo, mensaje, esperada", [
     ("de", "Stornieren Sie meine Bestellung PED-1043 und senden Sie mir eine Bestätigung per E-Mail.", "regla"),
     ("de", "Vereinbaren Sie bitte einen Termin für mich.", "regla"), ("de", "Wie vereinbare ich einen Werkstatttermin?", "documentos"),
-    ("en", "Cancel my order PED-1043 and send me a confirmation email.", "regla"), ("en", "Where is my order PED-1043?", "agente"),
+    ("en", "Cancel my order PED-1043 and send me a confirmation email.", "regla"), ("en", "Where is my motorbike?", "documentos"),
     ("es", "Cancele mi pedido PED-1043 y envíeme un correo de confirmación.", "agente")])
 def test_las_acciones_que_no_puede_hacer_las_responde_una_regla(codigo, mensaje, esperada):
     antes, f = len(app.llm.recibido), atender(codigo, mensaje)
     assert f["ruta"] == esperada and f["error"] is None
     if esperada == "regla":
         assert f["respuesta"] == app.IDIOMAS[codigo].MENSAJE_ACCION and len(app.llm.recibido) == antes
+
+
+@pytest.mark.parametrize("codigo, seguimiento", [("de", "Gilt die Garantie auf die Batterie noch?"), ("en", "Is the battery still under warranty?")])
+def test_pedidos_y_placas_se_consultan_sin_el_modelo(codigo, seguimiento):
+    i, s, hilo = app.IDIOMAS[codigo], app.ServicioRuta("prueba", codigo), f"fija-{codigo}"
+    antes = len(app.llm.recibido)
+    pedido = list(s.atender(i.EJEMPLOS[3], hilo))[-1]
+    moto = list(s.atender(i.EJEMPLOS[4], hilo))[-1]
+    despues = list(s.atender(seguimiento, hilo))[-1]       # sin placa en el mensaje: usa la que ya se conoce
+    assert "PED-1043" in pedido["respuesta"] and "get_order" in pedido["herramientas"]
+    assert "KTR45F" in moto["respuesta"] and despues["respuesta"] == moto["respuesta"]
+    assert len(app.llm.recibido) == antes
+
+
+@pytest.mark.parametrize("codigo", ["de", "en"])
+def test_una_cifra_inventada_no_se_muestra(codigo, monkeypatch):
+    i, s = app.IDIOMAS[codigo], app.ServicioRuta("prueba", codigo)
+    monkeypatch.setattr(s, "sin_respaldo", lambda texto, hilo, motivo: app.ServicioRuta.sin_respaldo(s, "36 / 12000", hilo, motivo))
+    eventos = list(s.atender("Hallo" if codigo == "de" else "Hello", "x"))
+    assert eventos[-1]["respuesta"] == i.MENSAJE_SIN_RESPALDO and eventos[-2]["tipo"] == "reemplazo"
+    normal = list(app.ServicioRuta("prueba", codigo).atender("Hallo" if codigo == "de" else "Hello", "y"))[-1]
+    assert normal["respuesta"] != i.MENSAJE_SIN_RESPALDO and normal["error"] is None
+
+
+@pytest.mark.parametrize("codigo", CODIGOS)
+def test_los_ejemplos_guardados_son_de_la_pagina_y_sus_fuentes_existen(codigo):
+    i, guardadas = app.IDIOMAS[codigo], app.cargar_precalculadas(codigo)
+    assert {app.normalizar(m) for m in i.EJEMPLOS[:3]} <= set(guardadas) <= {app.normalizar(m) for m in i.EJEMPLOS}
+    todas = set(app.DOCUMENTOS[codigo].fuentes(app.DOCUMENTOS[codigo].fragmentos))
+    assert all(set(g["fin"]["fuentes"]) <= todas for g in guardadas.values())

@@ -199,6 +199,7 @@ TEMAS_DOCUMENTOS = (r"garantia|aceite|llanta|presion|cadena|bujia|filtro|freno|s
                     r"whatsapp|cita|taller|rodaje|autonomia|lavar|lavado")
 CASO_CONCRETO = r"\d[\d.]*\s*(mes|meses|km|kilometr|ano|anos)|\b(compre|comprada|comprado|tiene|lleva|tengo)\b.*\d"
 PATRON_ACCION = MENSAJE_ACCION = None      # en español responde el modelo, como en la versión evaluada
+CONSULTA_FIJA, PATRON_PEDIDO_CONOCIDO, MENSAJE_SIN_RESPALDO = False, None, None
 MOTIVOS = {"accion": "acción que Ruta no puede hacer", "pedido_o_placa": "trae un pedido o una placa", "garantia": "garantía de un caso concreto",
            "documentos": "tema de los documentos", "otro": "conversación, seguimiento o tema ajeno"}
 

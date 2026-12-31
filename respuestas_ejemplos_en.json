@@ -1,0 +1,104 @@
+{
+ "Is the Medellín branch open on Sundays?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "Yes, the Medellín branch is open on Sundays from 9:00 a.m. to 1:00 p.m."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Branches and opening hours (fragment 25)",
+     "Branches and opening hours (fragment 24)",
+     "Branches and opening hours (fragment 26)"
+    ]
+   }
+  ],
+  "respuesta": "Yes, the Medellín branch is open on Sundays from 9:00 a.m. to 1:00 p.m.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "topic covered by the documents",
+   "herramientas": "none",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "Is the Medellín branch open on Sundays?",
+   "respuesta": "Yes, the Medellín branch is open on Sundays from 9:00 a.m. to 1:00 p.m.",
+   "fuentes": [
+    "Branches and opening hours (fragment 25)",
+    "Branches and opening hours (fragment 24)",
+    "Branches and opening hours (fragment 26)"
+   ]
+  }
+ },
+ "How much does the 5,000 km maintenance cost for a 125 cc motorcycle?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "The 5,000 km preventive maintenance for a 125 cc motorcycle costs 185,000 Colombian pesos (COP), including oil."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "After-sales FAQ (fragment 33)",
+     "Basic maintenance manual (fragment 14)",
+     "Warranty and service policy 2026 (fragment 10)"
+    ]
+   }
+  ],
+  "respuesta": "The 5,000 km preventive maintenance for a 125 cc motorcycle costs 185,000 Colombian pesos (COP), including oil.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "topic covered by the documents",
+   "herramientas": "none",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "How much does the 5,000 km maintenance cost for a 125 cc motorcycle?",
+   "respuesta": "The 5,000 km preventive maintenance for a 125 cc motorcycle costs 185,000 Colombian pesos (COP), including oil.",
+   "fuentes": [
+    "After-sales FAQ (fragment 33)",
+    "Basic maintenance manual (fragment 14)",
+    "Warranty and service policy 2026 (fragment 10)"
+   ]
+  }
+ },
+ "What pressure should my motorcycle's tyres have?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "The recommended pressure for the front tyre is 29 psi and for the rear tyre is 33 psi when the motorcycle is cold. With a passenger, the rear tyre can go up to 36 psi. Tyres should be replaced when the tread reaches the wear indicator or when the depth is less than 1.6 mm."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Basic maintenance manual (fragment 16)",
+     "Basic maintenance manual (fragment 14)",
+     "Electric motorcycle guide (fragment 40)"
+    ]
+   }
+  ],
+  "respuesta": "The recommended pressure for the front tyre is 29 psi and for the rear tyre is 33 psi when the motorcycle is cold. With a passenger, the rear tyre can go up to 36 psi. Tyres should be replaced when the tread reaches the wear indicator or when the depth is less than 1.6 mm.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "topic covered by the documents",
+   "herramientas": "none",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "What pressure should my motorcycle's tyres have?",
+   "respuesta": "The recommended pressure for the front tyre is 29 psi and for the rear tyre is 33 psi when the motorcycle is cold. With a passenger, the rear tyre can go up to 36 psi. Tyres should be replaced when the tread reaches the wear indicator or when the depth is less than 1.6 mm.",
+   "fuentes": [
+    "Basic maintenance manual (fragment 16)",
+    "Basic maintenance manual (fragment 14)",
+    "Electric motorcycle guide (fragment 40)"
+   ]
+  }
+ }
+}

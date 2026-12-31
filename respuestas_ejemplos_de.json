@@ -1,0 +1,104 @@
+{
+ "Hat die Filiale in Medellín sonntags geöffnet?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "Die Filiale in El Poblado in Medellín ist sonntags von 9:00 bis 13:00 Uhr für den Verkauf geöffnet."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Filialen und Öffnungszeiten (Abschnitt 25)",
+     "Filialen und Öffnungszeiten (Abschnitt 23)",
+     "Filialen und Öffnungszeiten (Abschnitt 26)"
+    ]
+   }
+  ],
+  "respuesta": "Die Filiale in El Poblado in Medellín ist sonntags von 9:00 bis 13:00 Uhr für den Verkauf geöffnet.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "Thema aus den Dokumenten",
+   "herramientas": "keine",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "Hat die Filiale in Medellín sonntags geöffnet?",
+   "respuesta": "Die Filiale in El Poblado in Medellín ist sonntags von 9:00 bis 13:00 Uhr für den Verkauf geöffnet.",
+   "fuentes": [
+    "Filialen und Öffnungszeiten (Abschnitt 25)",
+    "Filialen und Öffnungszeiten (Abschnitt 23)",
+    "Filialen und Öffnungszeiten (Abschnitt 26)"
+   ]
+  }
+ },
+ "Was kostet die Wartung bei 5.000 km für ein Motorrad mit 125 cm³?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "Die vorbeugende Wartung bei 5.000 km kostet 185.000 kolumbianische Pesos (COP)."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Häufige Fragen zum Kundendienst (Abschnitt 33)",
+     "Wartungshandbuch (Abschnitt 14)",
+     "Garantie- und Servicebedingungen 2026 (Abschnitt 4)"
+    ]
+   }
+  ],
+  "respuesta": "Die vorbeugende Wartung bei 5.000 km kostet 185.000 kolumbianische Pesos (COP).",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "Thema aus den Dokumenten",
+   "herramientas": "keine",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "Was kostet die Wartung bei 5.000 km für ein Motorrad mit 125 cm³?",
+   "respuesta": "Die vorbeugende Wartung bei 5.000 km kostet 185.000 kolumbianische Pesos (COP).",
+   "fuentes": [
+    "Häufige Fragen zum Kundendienst (Abschnitt 33)",
+    "Wartungshandbuch (Abschnitt 14)",
+    "Garantie- und Servicebedingungen 2026 (Abschnitt 4)"
+   ]
+  }
+ },
+ "Welchen Reifendruck braucht mein Motorrad?": {
+  "eventos": [
+   {
+    "tipo": "texto",
+    "delta": "Der empfohlene Reifendruck beträgt 29 psi vorne und 33 psi hinten, gemessen bei kalten Reifen. Mit Beifahrer oder Beifahrerin steigt der Druck hinten auf 36 psi."
+   },
+   {
+    "tipo": "fuentes",
+    "fuentes": [
+     "Wartungshandbuch (Abschnitt 16)",
+     "Leitfaden für Elektromotorräder (Abschnitt 39)",
+     "Wartungshandbuch (Abschnitt 14)"
+    ]
+   }
+  ],
+  "respuesta": "Der empfohlene Reifendruck beträgt 29 psi vorne und 33 psi hinten, gemessen bei kalten Reifen. Mit Beifahrer oder Beifahrerin steigt der Druck hinten auf 36 psi.",
+  "fin": {
+   "servicio": "precalculo",
+   "ruta": "documentos",
+   "motivo": "Thema aus den Dokumenten",
+   "herramientas": "keine",
+   "argumentos": "",
+   "datos enmascarados": "—",
+   "salida bloqueada": false,
+   "temperatura": 0.0,
+   "mensaje": "Welchen Reifendruck braucht mein Motorrad?",
+   "respuesta": "Der empfohlene Reifendruck beträgt 29 psi vorne und 33 psi hinten, gemessen bei kalten Reifen. Mit Beifahrer oder Beifahrerin steigt der Druck hinten auf 36 psi.",
+   "fuentes": [
+    "Wartungshandbuch (Abschnitt 16)",
+    "Leitfaden für Elektromotorräder (Abschnitt 39)",
+    "Wartungshandbuch (Abschnitt 14)"
+   ]
+  }
+ }
+}

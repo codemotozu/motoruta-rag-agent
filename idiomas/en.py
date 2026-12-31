@@ -207,6 +207,11 @@ PATRON_ACCION = (r"\bcancel|\b(send|email|text) me\b|\b(book|schedule|make)\b.*\
 MENSAJE_ACCION = ("I'm afraid I can't do that for you: I only look up information and cannot change or cancel orders, book "
                   "appointments or send messages. Please contact customer service by phone on 601 555 0101 or by WhatsApp on "
                   "300 555 0102.")
+# The code itself always looks up orders and licence plates, so the model cannot invent a status
+CONSULTA_FIJA = True
+PATRON_PEDIDO_CONOCIDO = r"\border\b|deliver|\bparts?\b"
+MENSAJE_SIN_RESPALDO = ("I have no confirmed information about that. To check an order I need its number (for example PED-1043), and to "
+                        "check the warranty I need the licence plate (for example KTR45F).")
 MOTIVOS = {"accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
            "documentos": "topic covered by the documents", "otro": "conversation, follow-up or other topic"}
 

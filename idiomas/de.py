@@ -215,6 +215,11 @@ PATRON_ACCION = (r"\bstornier|\bsenden sie|\bschicken sie|\b(schick|sende?) mir|
 MENSAJE_ACCION = ("Das kann ich leider nicht für Sie erledigen: Ich frage nur Informationen ab und kann keine Bestellungen ändern "
                   "oder stornieren, keine Termine vereinbaren und keine Nachrichten senden. Bitte wenden Sie sich telefonisch "
                   "unter 601 555 0101 oder per WhatsApp unter 300 555 0102 an den Kundendienst.")
+# Bestellungen und Kennzeichen fragt der Code immer selbst ab, damit das Modell keinen Status erfinden kann
+CONSULTA_FIJA = True
+PATRON_PEDIDO_CONOCIDO = r"bestell|liefer|ersatzteil"
+MENSAJE_SIN_RESPALDO = ("Dazu habe ich keine gesicherte Information. Für den Stand einer Bestellung brauche ich die Bestellnummer "
+                        "(zum Beispiel PED-1043), für die Garantie das Kennzeichen (zum Beispiel KTR45F).")
 MOTIVOS = {"accion": "Aktion, die Ruta nicht ausführen kann", "pedido_o_placa": "enthält eine Bestellung oder ein Kennzeichen", "garantia": "Garantie in einem konkreten Fall",
            "documentos": "Thema aus den Dokumenten", "otro": "Gespräch, Rückfrage oder anderes Thema"}
 

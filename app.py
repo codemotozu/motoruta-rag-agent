@@ -465,6 +465,23 @@ def enrutar(mensaje, idioma, datos=None):
     return "agente", idioma.MOTIVOS["otro"]
 
 
+def consultas_fijas(mensaje, idioma, datos):
+    """Consultas que hace el código sin preguntarle al modelo: [(índice de la herramienta, dato)]. Con un pedido o una placa
+    en el mensaje, o conocidos de antes si se vuelve a preguntar por ellos, el modelo no decide si consulta o no."""
+    if not idioma.CONSULTA_FIJA:
+        return []
+    ahora, t, consultas = datos_en(mensaje, idioma), normalizar(mensaje), []
+    if "pedido" in ahora or ("placa" not in ahora and datos.get("pedido") and re.search(idioma.PATRON_PEDIDO_CONOCIDO, t)):
+        consultas.append((2, datos["pedido"]))
+    if "placa" in ahora or (not consultas and datos.get("placa") and re.search(idioma.PATRON_GARANTIA, t)):
+        consultas.append((3, datos["placa"]))
+    return consultas
+
+
+def cifras(texto):
+    return set(re.findall(r"\d+", str(texto)))
+
+
 # --- Servicio (sección 4.5) ---------------------------------------------------------------------------------------
 REGISTRO_PROD = []        # una fila por turno atendido (observabilidad)
 HERRAMIENTAS = {c: i.crear_herramientas(lambda q, d=DOCUMENTOS[c]: d.contexto(d.buscar(q))) for c, i in IDIOMAS.items()}
@@ -510,16 +527,33 @@ class ServicioRuta:
                 datos.update(datos_en(m.content, self.idioma))
         return datos
 
+    def sin_respaldo(self, texto, hilo, motivo):
+        """True si el agente respondió sin consultar nada y habló de una garantía concreta o dio cifras que nadie mencionó."""
+        if motivo == self.idioma.MOTIVOS["garantia"]:
+            return True
+        mensajes = self.agente().get_state({"configurable": {"thread_id": hilo}}).values.get("messages", [])
+        conocidas = cifras(self.idioma.SYSTEM_AGENTE).union(*[cifras(m.content) for m in mensajes[:-1]])
+        return bool(cifras(texto) - conocidas)
+
     def atender(self, mensaje, hilo, temperatura=0.0, usar_cache=True):
         inicio, n0 = time.perf_counter(), len(REGISTRO_LLM)
         cfg = {"configurable": {"thread_id": hilo}, "recursion_limit": 80}   # cada filtro suma pasos; el tope real son 6 llamadas al modelo
         limpio, tipos_pii = redactar(mensaje)
         datos = {**self.datos_previos(hilo), **datos_en(limpio, self.idioma)}
         ruta, motivo = enrutar(limpio, self.idioma, datos)
+        fijas = [] if ruta == "regla" else consultas_fijas(limpio, self.idioma, datos)
+        if fijas:
+            ruta = "regla"
         texto, llamadas, resultados, fuentes, primero, de_cache, error, bloqueada = "", [], [], [], None, False, None, False
         try:
             if ruta == "regla":
-                texto, primero = self.idioma.MENSAJE_ACCION, time.perf_counter() - inicio
+                for n, dato in fijas:
+                    herramienta = HERRAMIENTAS[self.codigo][n]
+                    args = {next(iter(herramienta.args)): dato}
+                    resultados.append(re.sub(PATRON_INSTRUCCION, self.idioma.INSTRUCCION_ELIMINADA, herramienta.invoke(args)))
+                    llamadas.append({"name": herramienta.name, "args": json.dumps(args, ensure_ascii=False)})
+                    yield {"tipo": "herramienta", "nombre": herramienta.name, "resultado": resultados[-1], "directa": True}
+                texto, primero = "\n\n".join(resultados) or self.idioma.MENSAJE_ACCION, time.perf_counter() - inicio
                 self.agente().update_state(cfg, {"messages": [HumanMessage(limpio), AIMessage(texto)]})
                 yield {"tipo": "texto", "delta": texto}
             elif ruta == "documentos":
@@ -565,6 +599,10 @@ class ServicioRuta:
                     yield {"tipo": "texto", "delta": texto}
                 if parece_llamada_cruda(texto):      # validación de salida: nunca mostrar JSON de una llamada fallida
                     bloqueada, texto = True, self.idioma.MENSAJE_SIN_RESPUESTA
+                    yield {"tipo": "reemplazo", "texto": texto}
+                elif self.idioma.CONSULTA_FIJA and not llamadas and self.sin_respaldo(texto, hilo, motivo):
+                    bloqueada, texto = True, self.idioma.MENSAJE_SIN_RESPALDO
+                    self.agente().update_state(cfg, {"messages": [AIMessage(texto)]}, as_node="model")
                     yield {"tipo": "reemplazo", "texto": texto}
                 elif not texto.strip():
                     texto = self.idioma.MENSAJE_SIN_RESPUESTA
