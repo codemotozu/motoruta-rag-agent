@@ -139,3 +139,11 @@ def test_metricas_en_cada_idioma():
 
 def test_normalizar():
     assert normalizar("  Größe   ÖFFNET ") == "grosse offnet"
+
+
+@pytest.mark.parametrize("codigo, vigente, vencida", [("de", "gilt noch", "gilt nicht mehr"), ("en", "is still valid", "is no longer valid")])
+def test_la_consulta_de_la_moto_trae_la_garantia_ya_calculada(codigo, vigente, vencida):
+    moto = next(h for h in app.HERRAMIENTAS[codigo] if h.name == "get_motorcycle")
+    dentro = moto.invoke({"licence_plate": "KTR45F"}).split(". ")      # 14 meses y 9.500 km: motor sí, batería no
+    fuera = moto.invoke({"licence_plate": "BCD34E"}).split(". ")       # 23.500 km: supera el límite del motor
+    assert vigente in dentro[2] and vencida in dentro[3] and vencida in fuera[2]

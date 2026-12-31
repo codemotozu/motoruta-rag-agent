@@ -133,8 +133,8 @@ def _generar_texto(texto_prompt, max_new_tokens, temperatura):
 
 # En ZeroGPU, cada llamada a generar_en_gpu recibe una GPU durante la generación y la devuelve al terminar. Hugging Face
 # descuenta de la cuota diaria de cada visitante (2 min sin cuenta) el tiempo reservado, así que se reserva poco: una
-# respuesta de 200 tokens tarda unos segundos en la GPU, y 20 s deja margen sin agotar la cuota en una sola pregunta.
-generar_en_gpu = spaces.GPU(duration=20)(_generar_texto) if ZERO_GPU else _generar_texto
+# respuesta de 200 tokens tarda menos de 5 s en la GPU, y con 10 s alcanza para más preguntas por visitante.
+generar_en_gpu = spaces.GPU(duration=10)(_generar_texto) if ZERO_GPU else _generar_texto
 
 
 # --- ChatQwenLocal: modelo de chat de LangChain con streaming (sección 3.6) ----------------------------------------
