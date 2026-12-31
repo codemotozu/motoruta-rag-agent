@@ -6,7 +6,7 @@ It runs on open models (**Qwen3-4B** for German and English, **Qwen3-1.7B** for 
 
 **[Try the live demo](https://caroch-ruta-motoruta.hf.space)** (choose German, English or Spanish on the first page)
 
-> **Kurzfassung (Deutsch):** KI-Assistent auf Deutsch, Englisch und Spanisch für den Kundendienst eines fiktiven Netzes von Motorradhändlern. Er beantwortet Fragen anhand der Firmendokumente (RAG) und nennt seine Quellen. Ein Agent mit vier rein lesenden Werkzeugen fragt Bestellungen und Fahrzeugdaten ab. Personenbezogene Daten werden maskiert, bevor sie das Modell erreichen. In der Auswertung der spanischen Version leitete er 32 von 32 Nachrichten richtig weiter und beantwortete 9 von 10 Dokumentfragen korrekt. Das System nutzt ein offenes Modell und keine kostenpflichtigen APIs.
+> **Kurzfassung (Deutsch):** KI-Assistent auf Deutsch, Englisch und Spanisch für den Kundendienst eines fiktiven Netzes von Motorradhändlern. Er beantwortet Fragen anhand der Firmendokumente (RAG) und nennt seine Quellen. Ein Agent mit vier rein lesenden Werkzeugen fragt Bestellungen und Fahrzeugdaten ab. Personenbezogene Daten werden maskiert, bevor sie das Modell erreichen. In der Auswertung beantwortete er auf Deutsch 10 von 12, auf Englisch 11 von 12 und auf Spanisch 9 von 10 Dokumentfragen korrekt. Das System nutzt ein offenes Modell und keine kostenpflichtigen APIs.
 
 ## How it works
 
@@ -23,7 +23,17 @@ It runs on open models (**Qwen3-4B** for German and English, **Qwen3-1.7B** for 
 
 ## Evaluation
 
-Measured on the **Spanish version** through the API of the running application, on a laptop without a GPU. The German and English versions use the same model and rules but have not had this full evaluation yet:
+**Document questions answered correctly**
+
+| Language | Model | Result |
+|---|---|---|
+| German | Qwen3-4B | 10 of 12 |
+| English | Qwen3-4B | 11 of 12 |
+| Spanish | Qwen3-1.7B | 9 of 10 |
+
+German and English were measured on the live demo with questions written before the last fixes and graded by hand: an answer that adds a wrong fact to the right one counts as wrong. With the smaller model, German had reached only 7 of 10 in a first test, which is why it now uses the larger one. The questions and results are in [`evaluacion/`](evaluacion). The sets are small, so read the numbers as a guide.
+
+**Full evaluation of the Spanish version**, through the API of the running application on a laptop without a GPU:
 
 | Aspect | Result |
 |---|---|

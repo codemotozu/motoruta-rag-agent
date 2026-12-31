@@ -1,34 +1,61 @@
 {
- "date": "2026-12-31",
- "version": "9423270",
- "model": "Qwen3-1.7B, temperature 0, live demo; order, warranty and routing answers checked in code",
- "de": {
-  "router": "31/32",
-  "docs": "7/10",
-  "tasks": "8/9",
-  "failed": [
-   "Q02",
-   "Q07",
-   "Q14",
-   "A11"
-  ]
+ "first_run_small_model": {
+  "date": "2026-12-31",
+  "version": "9423270",
+  "model": "Qwen3-1.7B, temperature 0, live demo; order, warranty and routing answers checked in code",
+  "de": {
+   "router": "31/32",
+   "docs": "7/10",
+   "tasks": "8/9",
+   "failed": [
+    "Q02",
+    "Q07",
+    "Q14",
+    "A11"
+   ]
+  },
+  "en": {
+   "router": "32/32",
+   "docs": "10/10",
+   "tasks": "8/9",
+   "failed": [
+    "A11"
+   ]
+  },
+  "es (original evaluation)": {
+   "router": "32/32",
+   "docs": "9/10",
+   "tasks": "7/9",
+   "failed": [
+    "Q02",
+    "A08",
+    "A11"
+   ]
+  }
  },
- "en": {
-  "router": "32/32",
-  "docs": "10/10",
-  "tasks": "8/9",
-  "failed": [
-   "A11"
-  ]
+ "second_run": {
+  "date": "2026-12-31",
+  "version": "cac8994",
+  "model": "Qwen3-4B (German, English), temperature 0, live demo",
+  "set": "casos_nuevos.py",
+  "grading": "by hand; an answer that has the right fact but adds a wrong or mixed-up one counts as wrong",
+  "de": {
+   "docs": "10/12",
+   "failed": {
+    "N03": "right duration, but adds a charger condition that belongs to the traction battery",
+    "N12": "right advice, but mixes in advice for electric motorcycles"
+   }
+  },
+  "en": {
+   "docs": "11/12",
+   "failed": {
+    "N09": "paragraph not retrieved; said it had no clear answer"
+   }
+  },
+  "note": "The set was written before the fixes. Two routing misses in it led to one general rule, and the change of model was decided after the small model had answered 8 of the German questions (5 correct)."
  },
- "es (original evaluation)": {
-  "router": "32/32",
-  "docs": "9/10",
-  "tasks": "7/9",
-  "failed": [
-   "Q02",
-   "A08",
-   "A11"
-  ]
+ "router_first_attempt": {
+  "de": "31/32 and 18/20",
+  "en": "32/32 and 19/20"
  }
 }
