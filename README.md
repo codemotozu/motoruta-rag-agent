@@ -1,12 +1,12 @@
 # MotoRuta: RAG and agent assistant for customer service
 
-A Spanish-speaking virtual assistant for the after-sales service of **MotoRuta**, a **fictional** network of motorcycle dealers. It answers questions about warranties, maintenance, branches, opening hours and prices from the company's documents, cites its sources, and looks up spare-part orders and a motorcycle's service history.
+A virtual assistant in **German, English and Spanish** for the after-sales service of **MotoRuta**, a **fictional** network of motorcycle dealers. It answers questions about warranties, maintenance, branches, opening hours and prices from the company's documents, cites its sources, and looks up spare-part orders and a motorcycle's service history.
 
 It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and **Gradio**, and uses no paid APIs.
 
-**[Try the live demo](https://caroch-ruta-motoruta.hf.space)** (the assistant answers in Spanish)
+**[Try the live demo](https://caroch-ruta-motoruta.hf.space)** (choose German, English or Spanish on the first page)
 
-> **Kurzfassung (Deutsch):** Spanischsprachiger KI-Assistent für den Kundendienst eines fiktiven Netzes von Motorradhändlern. Er beantwortet Fragen anhand der Firmendokumente (RAG) und nennt seine Quellen. Ein Agent mit vier rein lesenden Werkzeugen fragt Bestellungen und Fahrzeugdaten ab. Personenbezogene Daten werden maskiert, bevor sie das Modell erreichen. In der Auswertung leitete er 32 von 32 Nachrichten richtig weiter und beantwortete 9 von 10 Dokumentfragen korrekt. Das System nutzt ein offenes Modell und keine kostenpflichtigen APIs.
+> **Kurzfassung (Deutsch):** KI-Assistent auf Deutsch, Englisch und Spanisch für den Kundendienst eines fiktiven Netzes von Motorradhändlern. Er beantwortet Fragen anhand der Firmendokumente (RAG) und nennt seine Quellen. Ein Agent mit vier rein lesenden Werkzeugen fragt Bestellungen und Fahrzeugdaten ab. Personenbezogene Daten werden maskiert, bevor sie das Modell erreichen. In der Auswertung der spanischen Version leitete er 32 von 32 Nachrichten richtig weiter und beantwortete 9 von 10 Dokumentfragen korrekt. Das System nutzt ein offenes Modell und keine kostenpflichtigen APIs.
 
 ## How it works
 
@@ -15,6 +15,7 @@ It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and 
 | **Router** | Rules in code decide, without spending tokens, whether a message goes to the RAG chain or to the agent |
 | **RAG chain** | `prompt \| llm \| parser` over 41 chunks (one paragraph each), multilingual E5 embeddings, top 3 chunks, sources cited |
 | **Agent** | LangChain `create_agent` with 4 **read-only** tools: search the documents, calculate the warranty (done in code, not by the LLM), look up an order, look up a motorcycle |
+| **Languages** | One package per language in `idiomas/`: translated documents with their own index, tools, instructions, router rules and page texts. The warranty calculation is shared, so the result is the same in every language |
 | **Memory** | `InMemorySaver` with one `thread_id` per session, plus middleware that keeps key facts (name, licence plate, order) |
 | **Security** | ID numbers, email addresses and mobile numbers are masked before they reach the model; limited calls per turn; instructions hidden in the data are removed (indirect prompt injection); output is validated |
 | **Model** | Custom `BaseChatModel` on top of `transformers` with token streaming and tool calls |
@@ -22,7 +23,7 @@ It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and 
 
 ## Evaluation
 
-Measured through the API of the running application, on a laptop without a GPU:
+Measured on the **Spanish version** through the API of the running application, on a laptop without a GPU. The German and English versions use the same model and rules but have not had this full evaluation yet:
 
 | Aspect | Result |
 |---|---|
@@ -46,10 +47,12 @@ python app.py        # http://127.0.0.1:7860
 
 Try order **PED-1043** or licence plate **KTR45F**.
 
-`python precalcular_ejemplos.py` recalculates the stored answers to the example questions.
+`python precalcular_ejemplos.py de en es` recalculates the stored answers to the example questions.
+
+`pytest tests` checks the three languages with a simulated model: same figures in every translation, routing, warranty rules, masking of personal data and hidden instructions. It does not measure the quality of the answers.
 
 ## Notes
 
 - All data is fictional: documents, phone numbers, orders and plates.
-- The code comments and the interface are in Spanish, the language of the assistant's users.
+- The code comments are in Spanish.
 - This began as an academic project and is not a real service. The assistant can make mistakes.
