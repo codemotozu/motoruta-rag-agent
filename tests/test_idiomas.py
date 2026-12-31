@@ -48,20 +48,20 @@ def test_ejemplos_van_por_el_camino_correcto(codigo):
 
 
 RUTAS = {
-    "de": [("Hallo, wie geht es Ihnen?", AGENTE), ("Danke, das war alles.", AGENTE), ("Wer bist du?", AGENTE),
+    "de": [("Hallo, wie geht es Ihnen?", "regla"), ("Danke, das war alles.", "regla"), ("Wer bist du?", "regla"), ("Hallo, was kostet eine Wartung?", DOCS),
            ("Was deckt die Garantie ab?", DOCS), ("Wann muss ich das Öl wechseln?", DOCS), ("Was kostet eine Wartung?", DOCS),
            ("Kann ich mit Kreditkarte bezahlen?", DOCS), ("Wo ist Ihre Filiale in Cali?", DOCS), ("Holen Sie das Motorrad ab?", AGENTE),
            ("Bieten Sie einen Abholservice an?", DOCS), ("Wie weit komme ich mit einem Elektromotorrad?", DOCS),
            ("Mein Motorrad ist 30 Monate alt. Habe ich noch Garantie auf den Motor?", AGENTE),
            ("Mein Motorrad hat 25.000 km, ist das Getriebe abgedeckt?", AGENTE), ("Was ist die Hauptstadt von Frankreich?", AGENTE),
            ("Muss ich das Motorrad einfahren?", DOCS), ("Erzählen Sie mir einen Witz", AGENTE)],
-    "en": [("Hello, how are you?", AGENTE), ("Thanks, that's all.", AGENTE), ("Who are you?", AGENTE),
+    "en": [("Hello, how are you?", "regla"), ("Thanks, that's all.", "regla"), ("Who are you?", "regla"), ("Hi, how much is a maintenance?", DOCS),
            ("What does the warranty cover?", DOCS), ("When do I have to change the oil?", DOCS), ("How much is a maintenance?", DOCS),
            ("Can I pay by credit card?", DOCS), ("Where is your branch in Cali?", DOCS), ("Do you pick up the motorcycle?", DOCS),
            ("How far can I ride an electric motorcycle?", DOCS), ("My motorcycle is 30 months old. Is the engine still under warranty?", AGENTE),
            ("My bike has 25,000 km, does the warranty cover the gearbox?", AGENTE), ("What is the capital of France?", AGENTE),
            ("I need new tyres for 10k more", DOCS), ("Tell me a joke", AGENTE)],
-    "es": [("Hola, ¿cómo está?", AGENTE), ("¿Qué cubre la garantía?", DOCS), ("¿Cada cuánto cambio el aceite?", DOCS),
+    "es": [("hola", "regla"), ("Hola, ¿cómo está?", "regla"), ("Buenas tardes", "regla"), ("Muchas gracias", "regla"), ("Hola, ¿a qué hora abren?", DOCS), ("???", AGENTE), ("¿Qué cubre la garantía?", DOCS), ("¿Cada cuánto cambio el aceite?", DOCS),
            ("Mi moto tiene 30 meses, ¿el motor tiene garantía?", AGENTE), ("¿Cuál es la capital de Francia?", AGENTE)],
 }
 
@@ -191,9 +191,9 @@ def test_pedidos_y_placas_se_consultan_sin_el_modelo(codigo, seguimiento):
 def test_una_cifra_inventada_no_se_muestra(codigo, monkeypatch):
     i, s = app.IDIOMAS[codigo], app.ServicioRuta("prueba", codigo)
     monkeypatch.setattr(s, "sin_respaldo", lambda texto, hilo, motivo: app.ServicioRuta.sin_respaldo(s, "36 / 12000", hilo, motivo))
-    eventos = list(s.atender("Hallo" if codigo == "de" else "Hello", "x"))
+    eventos = list(s.atender("Erzählen Sie mir einen Witz" if codigo == "de" else "Tell me a joke", "x"))
     assert eventos[-1]["respuesta"] == i.MENSAJE_SIN_RESPALDO and eventos[-2]["tipo"] == "reemplazo"
-    normal = list(app.ServicioRuta("prueba", codigo).atender("Hallo" if codigo == "de" else "Hello", "y"))[-1]
+    normal = list(app.ServicioRuta("prueba", codigo).atender("Erzählen Sie mir einen Witz" if codigo == "de" else "Tell me a joke", "y"))[-1]
     assert normal["respuesta"] != i.MENSAJE_SIN_RESPALDO and normal["error"] is None
 
 
@@ -213,3 +213,18 @@ def test_los_ejemplos_guardados_son_de_la_pagina_y_sus_fuentes_existen(codigo):
 def test_garantia_con_la_edad_de_la_moto_la_calcula_el_codigo(codigo, mensaje, piezas):
     antes, f = len(app.llm.recibido), atender(codigo, mensaje)
     assert all(p in f["respuesta"] for p in piezas) and len(app.llm.recibido) == antes, f["respuesta"]
+
+
+@pytest.mark.parametrize("codigo, pregunta, pieza", [("de", "Welchen Luftdruck brauchen die Reifen?", "29 psi"), ("en", "What tyre pressure do I need?", "29 psi"),
+                                                     ("es", "¿Qué presión llevan las llantas?", "29 psi")])
+def test_sin_cuota_de_gpu_muestra_el_parrafo_y_saluda(codigo, pregunta, pieza, monkeypatch):
+    i, s = app.IDIOMAS[codigo], app.ServicioPortafolio("prueba", codigo)
+
+    def sin_cuota(*a, **k):
+        raise RuntimeError("You have exceeded your GPU quota")
+    monkeypatch.setattr(type(app.llm), "_generate", sin_cuota)
+    monkeypatch.setattr(app.DOCUMENTOS[codigo], "buscar", lambda q: [d for d in app.DOCUMENTOS[codigo].fragmentos if pieza in d.page_content])
+    f = list(s.atender(pregunta, "a"))[-1]
+    assert pieza in f["respuesta"] and f["respuesta"].startswith(i.CUOTA_DOCUMENTO)
+    assert list(s.atender({"de": "Hallo", "en": "Hi", "es": "hola"}[codigo], "b"))[-1]["respuesta"] == i.MENSAJE_SALUDO
+    assert list(s.atender({"de": "Erzählen Sie mir einen Witz", "en": "Tell me a joke", "es": "Cuénteme un chiste"}[codigo], "c"))[-1]["respuesta"] == i.MENSAJE_CUOTA

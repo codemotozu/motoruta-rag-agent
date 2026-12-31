@@ -200,7 +200,12 @@ TEMAS_DOCUMENTOS = (r"garantia|aceite|llanta|presion|cadena|bujia|filtro|freno|s
 CASO_CONCRETO = r"\d[\d.]*\s*(mes|meses|km|kilometr|ano|anos)|\b(compre|comprada|comprado|tiene|lleva|tengo)\b.*\d"
 PATRON_ACCION = MENSAJE_ACCION = None      # en español responde el modelo, como en la versión evaluada
 CONSULTA_FIJA, PATRON_PEDIDO_CONOCIDO, MENSAJE_SIN_RESPALDO = False, None, None
-MOTIVOS = {"accion": "acción que Ruta no puede hacer", "pedido_o_placa": "trae un pedido o una placa", "garantia": "garantía de un caso concreto",
+PATRON_SALUDO = r"(hola|buen(os|as)? (dias?|tardes|noches)|buenas|hey)?( (ruta|buen(os|as) (dias|tardes|noches)))?( ?como (esta|estas|vas|le va)| ?que tal)?( ?(que|en que) (puede|puedes|me puede|me puedes)( hacer| ayudar)( por mi)?| ?quien (es|eres)( usted)?)?"
+PATRON_GRACIAS = r"(muchas |mil )?gracias( eso (es|era) todo)?( adios| chao| hasta luego)?|adios|chao|hasta luego"
+MENSAJE_SALUDO = ('¡Hola! Soy Ruta, asistente virtual de MotoRuta. Respondo preguntas sobre garantías, mantenimiento, sedes, horarios y precios, y consulto pedidos (por ejemplo, PED-1043) y motos por su placa (por ejemplo, KTR45F). ¿En qué puedo ayudarle?')
+MENSAJE_GRACIAS = '¡Con gusto! Si tiene otra pregunta, escríbame.'
+CUOTA_DOCUMENTO = 'El modelo de lenguaje no está disponible en este momento porque se agotó el tiempo gratuito de GPU. Este es el párrafo de los documentos que mejor corresponde a su pregunta:'
+MOTIVOS = {"saludo": "saludo", "gracias": "agradecimiento", "accion": "acción que Ruta no puede hacer", "pedido_o_placa": "trae un pedido o una placa", "garantia": "garantía de un caso concreto",
            "documentos": "tema de los documentos", "otro": "conversación, seguimiento o tema ajeno"}
 
 # --- Mensajes de la aplicación ---

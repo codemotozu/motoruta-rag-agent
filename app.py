@@ -454,6 +454,11 @@ def enrutar(mensaje, idioma, datos=None):
     """Devuelve (ruta, motivo). ruta: 'documentos' (cadena RAG), 'agente' o 'regla' (respuesta fija, sin modelo)."""
     datos = datos or {}
     t = normalizar(mensaje)
+    solo_palabras = re.sub(r"\s+", " ", re.sub(r"[^a-z\s]", "", t)).strip()
+    if solo_palabras and re.fullmatch(idioma.PATRON_SALUDO, solo_palabras):
+        return "regla", idioma.MOTIVOS["saludo"]
+    if solo_palabras and re.fullmatch(idioma.PATRON_GRACIAS, solo_palabras):
+        return "regla", idioma.MOTIVOS["gracias"]
     if idioma.PATRON_ACCION and re.search(idioma.PATRON_ACCION, t):
         return "regla", idioma.MOTIVOS["accion"]
     if re.search(PATRON_PEDIDO, mensaje) or re.search(idioma.PATRON_PLACA, mensaje):
@@ -537,6 +542,10 @@ class ServicioRuta:
                 datos.update(datos_en(m.content, self.idioma))
         return datos
 
+    def respuesta_fija(self, motivo):
+        i = self.idioma
+        return {i.MOTIVOS["saludo"]: i.MENSAJE_SALUDO, i.MOTIVOS["gracias"]: i.MENSAJE_GRACIAS}.get(motivo) or i.MENSAJE_ACCION
+
     def sin_respaldo(self, texto, hilo, motivo):
         """True si el agente respondió sin consultar nada y habló de una garantía concreta o dio cifras que nadie mencionó."""
         if motivo == self.idioma.MOTIVOS["garantia"]:
@@ -563,7 +572,7 @@ class ServicioRuta:
                     resultados.append(re.sub(PATRON_INSTRUCCION, self.idioma.INSTRUCCION_ELIMINADA, herramienta.invoke(args)))
                     llamadas.append({"name": herramienta.name, "args": json.dumps(args, ensure_ascii=False)})
                     yield {"tipo": "herramienta", "nombre": herramienta.name, "resultado": resultados[-1], "directa": True}
-                texto, primero = "\n\n".join(resultados) or self.idioma.MENSAJE_ACCION, time.perf_counter() - inicio
+                texto, primero = "\n\n".join(resultados) or self.respuesta_fija(motivo), time.perf_counter() - inicio
                 self.agente().update_state(cfg, {"messages": [HumanMessage(limpio), AIMessage(texto)]})
                 yield {"tipo": "texto", "delta": texto}
             elif ruta == "documentos":
@@ -681,8 +690,15 @@ class ServicioPortafolio(ServicioRuta):
         if guardada is None or temperatura or not usar_cache or not self.conversacion_vacia(hilo):
             for ev in super().atender(mensaje, hilo, temperatura, usar_cache):
                 if ev["tipo"] == "fin" and es_cuota_gpu(ev.get("error")):   # explicar la cuota, no un "error técnico"
-                    yield {"tipo": "reemplazo", "texto": self.idioma.MENSAJE_CUOTA}
-                    ev = {**ev, "respuesta": self.idioma.MENSAJE_CUOTA}
+                    texto = self.idioma.MENSAJE_CUOTA
+                    if ev["ruta"] == "documentos":      # la búsqueda no usa GPU: se muestra el párrafo que mejor corresponde
+                        docs = [d for d in self.documentos.buscar(ev["mensaje"]) if len(d.page_content) > 80][:1]
+                        if docs:
+                            parrafo = re.sub(r"^\[P\d+\]\s*", "", docs[0].page_content)
+                            texto = f"{self.idioma.CUOTA_DOCUMENTO}\n\n> {parrafo}"
+                            yield {"tipo": "fuentes", "fuentes": self.documentos.fuentes(docs)}
+                    yield {"tipo": "reemplazo", "texto": texto}
+                    ev = {**ev, "respuesta": texto}
                 yield ev
             return
         inicio = time.perf_counter()

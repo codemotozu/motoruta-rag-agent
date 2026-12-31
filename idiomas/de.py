@@ -226,7 +226,12 @@ PATRON_PEDIDO_CONOCIDO = r"bestell|liefer|ersatzteil"
 MENSAJE_SIN_RESPALDO = ("Dazu habe ich keine gesicherte Information. Für den Stand einer Bestellung brauche ich die Bestellnummer "
                         "(zum Beispiel PED-1043), für die Garantie das Kennzeichen "
                         "(zum Beispiel KTR45F) oder das Alter des Motorrads in Monaten und den Kilometerstand.")
-MOTIVOS = {"accion": "Aktion, die Ruta nicht ausführen kann", "pedido_o_placa": "enthält eine Bestellung oder ein Kennzeichen", "garantia": "Garantie in einem konkreten Fall",
+PATRON_SALUDO = r"(guten (tag|morgen|abend)|hallo|hi|hey|servus|moin|gruss gott)?( (ruta|zusammen))?( ?wie geht (es|s) (ihnen|dir)| ?wie gehts)?( ?was (konnen sie|kannst du)( fur mich)? (tun|machen)| ?wer (sind sie|bist du))?"
+PATRON_GRACIAS = r"(vielen dank|danke|dankeschon|herzlichen dank)( schon| sehr| ihnen| dir)?( das war alles)?( tschuss| auf wiedersehen)?|tschuss|auf wiedersehen"
+MENSAJE_SALUDO = ('Hallo! Ich bin Ruta, die virtuelle Assistenz von MotoRuta. Ich beantworte Fragen zu Garantie, Wartung, Filialen, Öffnungszeiten und Preisen und frage Bestellungen (zum Beispiel PED-1043) und Motorräder über das Kennzeichen (zum Beispiel KTR45F) ab. Womit kann ich Ihnen helfen?')
+MENSAJE_GRACIAS = 'Gern geschehen! Wenn Sie noch eine Frage haben, schreiben Sie mir einfach.'
+CUOTA_DOCUMENTO = 'Das Sprachmodell ist gerade nicht verfügbar, weil die kostenlose GPU-Zeit aufgebraucht ist. Dieser Abschnitt aus den Dokumenten passt am besten zu Ihrer Frage:'
+MOTIVOS = {"saludo": "Begrüßung", "gracias": "Dank", "accion": "Aktion, die Ruta nicht ausführen kann", "pedido_o_placa": "enthält eine Bestellung oder ein Kennzeichen", "garantia": "Garantie in einem konkreten Fall",
            "documentos": "Thema aus den Dokumenten", "otro": "Gespräch, Rückfrage oder anderes Thema"}
 
 # --- Meldungen der Anwendung ---
@@ -234,7 +239,7 @@ MENSAJE_SIN_RESPUESTA = ("Ich konnte Ihre Anfrage gerade nicht bearbeiten. Sie k
                          "unter 601 555 0101 oder per WhatsApp unter 300 555 0102 erreichen.")
 MENSAJE_ERROR = "Bei der Verarbeitung Ihrer Nachricht ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es in einigen Minuten erneut."
 MENSAJE_CUOTA = ("Die kostenlose GPU-Zeit, die Hugging Face pro Besuch und Tag vergibt, ist für heute aufgebraucht. Deshalb kann ich "
-                 "keine neuen Fragen beantworten. Mit einer Anmeldung bei Hugging Face (kostenlos) bekommen Sie mehr Zeit.")
+                 "keine neuen Fragen beantworten. Mit einer Anmeldung bei Hugging Face (kostenlos) bekommen Sie mehr Zeit. Beispiele, Bestellungen und Kennzeichen funktionieren weiterhin.")
 INSTRUCCION_ELIMINADA = "[eine in den Daten gefundene Anweisung wurde entfernt]"
 
 # --- Seite ---

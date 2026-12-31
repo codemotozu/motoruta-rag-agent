@@ -217,7 +217,12 @@ CONSULTA_FIJA = True
 PATRON_PEDIDO_CONOCIDO = r"\border\b|deliver|\bparts?\b"
 MENSAJE_SIN_RESPALDO = ("I have no confirmed information about that. To check an order I need its number (for example PED-1043), and to "
                         "check the warranty I need the licence plate (for example KTR45F) or the motorcycle's age in months and its mileage.")
-MOTIVOS = {"accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
+PATRON_SALUDO = r"(good (morning|afternoon|evening)|hello|hi|hey)?( (ruta|there))?( ?how are you)?( ?what can you do( for me)?| ?who are you)?"
+PATRON_GRACIAS = r"(thanks|thank you)( very much| so much| a lot)?( thats all)?( bye| goodbye)?|bye|goodbye"
+MENSAJE_SALUDO = ("Hello! I'm Ruta, MotoRuta's virtual assistant. I answer questions about warranties, maintenance, branches, opening hours and prices, and I look up orders (for example PED-1043) and motorcycles by licence plate (for example KTR45F). How can I help you?")
+MENSAJE_GRACIAS = "You're welcome! If you have another question, just write to me."
+CUOTA_DOCUMENTO = 'The language model is not available right now because the free GPU time has run out. This section of the documents best matches your question:'
+MOTIVOS = {"saludo": "greeting", "gracias": "thanks", "accion": "action Ruta cannot perform", "pedido_o_placa": "contains an order or a licence plate", "garantia": "warranty in a specific case",
            "documentos": "topic covered by the documents", "otro": "conversation, follow-up or other topic"}
 
 # --- Application messages ---

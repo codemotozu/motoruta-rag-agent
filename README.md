@@ -12,7 +12,7 @@ It runs on an open model (**Qwen3-1.7B**) with **LangChain**, **LangGraph** and 
 
 | Part | Implementation |
 |---|---|
-| **Router** | Rules in code decide, without spending tokens, whether a message goes to the RAG chain or to the agent. In German and English, requests for actions the assistant cannot perform (such as cancelling an order) get a fixed answer without the model |
+| **Router** | Rules in code decide, without spending tokens, whether a message goes to the RAG chain or to the agent. In German and English, requests for actions the assistant cannot perform (such as cancelling an order) get a fixed answer without the model. Greetings get one in all three languages |
 | **RAG chain** | `prompt \| llm \| parser` over 41 chunks (one paragraph each), multilingual E5 embeddings, top 3 chunks, sources cited |
 | **Agent** | LangChain `create_agent` with 4 **read-only** tools: search the documents, calculate the warranty (done in code, not by the LLM), look up an order, look up a motorcycle. In German and English, the code itself looks up any order number or licence plate, tool results reach the user unchanged, and an answer with figures that no tool or document supports is blocked. In live tests the small model had reworded data wrongly and once invented an order status |
 | **Languages** | One package per language in `idiomas/`: translated documents with their own index, tools, instructions, router rules and page texts. The warranty calculation is shared, so the result is the same in every language |
@@ -53,6 +53,7 @@ Try order **PED-1043** or licence plate **KTR45F**.
 
 ## Notes
 
+- The live demo runs on free shared GPU time with a daily limit per visitor. When it runs out, the demo shows the best-matching section of the documents instead of a generated answer.
 - All data is fictional: documents, phone numbers, orders and plates.
 - The code comments are in Spanish.
 - This began as an academic project and is not a real service. The assistant can make mistakes.
